@@ -178,37 +178,30 @@ h2 {
 
 .source-list,
 .artifact-grid,
-.raw-intake {
+.packet-picker {
   padding: 12px;
 }
 
-.raw-intake {
+.packet-picker {
   border-bottom: 1px solid var(--line);
 }
 
-.raw-intake label {
+.packet-picker label {
   display: block;
   margin-bottom: 8px;
   font-size: 13px;
   font-weight: 800;
 }
 
-.raw-intake textarea {
+.packet-picker select {
   width: 100%;
-  min-height: 118px;
-  resize: vertical;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 10px;
-  color: var(--ink);
-  font: inherit;
-  line-height: 1.4;
 }
 
-.raw-intake p {
-  margin: 6px 0 0;
+.packet-picker p {
+  margin: 8px 0 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
+  line-height: 1.35;
 }
 
 .source-card {

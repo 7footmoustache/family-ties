@@ -1,8 +1,9 @@
 const els = {
   setupStatus: document.querySelector("#setupStatus"),
   runStatus: document.querySelector("#runStatus"),
-  rawText: document.querySelector("#rawText"),
-  rawTextCount: document.querySelector("#rawTextCount"),
+  familyPicker: document.querySelector("#familyPicker"),
+  familyDescription: document.querySelector("#familyDescription"),
+  packetStats: document.querySelector("#packetStats"),
   runDemo: document.querySelector("#runDemo"),
   resetDemo: document.querySelector("#resetDemo"),
   sources: document.querySelector("#sources"),
@@ -16,6 +17,7 @@ const els = {
 };
 
 let currentRun = null;
+let demoFamilies = [];
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (char) => ({
@@ -34,7 +36,8 @@ async function loadStatus() {
 }
 
 async function loadSources() {
-  const response = await fetch("/api/source-packet");
+  const packetId = els.familyPicker.value || "whitfield-hart-demo";
+  const response = await fetch(`/api/source-packet?packet=${encodeURIComponent(packetId)}`);
   const packet = await response.json();
   els.sources.innerHTML = packet.sources.map((source) => `
     <article class="source-card">
@@ -45,6 +48,23 @@ async function loadSources() {
       <p>${escapeHtml(source.text)}</p>
     </article>
   `).join("");
+}
+
+async function loadDemoFamilies() {
+  const response = await fetch("/api/demo-families");
+  demoFamilies = await response.json();
+  els.familyPicker.innerHTML = demoFamilies.map((family) => `
+    <option value="${escapeHtml(family.id)}">${escapeHtml(family.label)}</option>
+  `).join("");
+  renderSelectedFamily();
+  await loadSources();
+}
+
+function renderSelectedFamily() {
+  const family = demoFamilies.find((item) => item.id === els.familyPicker.value);
+  if (!family) return;
+  els.familyDescription.textContent = family.description;
+  els.packetStats.textContent = `${family.people} people`;
 }
 
 function resetView() {
@@ -74,8 +94,8 @@ function renderRun(result) {
 
   const artifacts = [
     ["Obsidian vault", `${result.stats.vaultFiles} Markdown/JSON files`, "output/family-ties-vault/index.md"],
-    ["Person notes", `${result.stats.people} linked people`, "output/family-ties-vault/People/Ada Hart Whitfield.md"],
-    ["Cited sources", `${result.stats.sources} source notes`, "output/family-ties-vault/Sources/1900 Census Extract - Lowell, Massachusetts.md"],
+    ["Person notes", `${result.stats.people} linked people`, `output/family-ties-vault/People/${result.packet.defaultPerson}.md`],
+    ["Cited sources", `${result.stats.sources} source notes`, "input/source-packet.json"],
     ["Relationship graph", `${result.stats.relationships} edges`, "output/family-ties-vault/graph.json"],
     ["Review queue", `${result.reviewQueue.length} unresolved leads`, "output/family-ties-vault/research-log.md"],
     ["Visual tree", "SVG + Mermaid", "output/tree/family-tree.svg"]
@@ -94,9 +114,9 @@ function renderRun(result) {
 
   const previewFiles = result.files.filter((file) => file.endsWith(".md") || file.endsWith(".json"));
   els.filePicker.innerHTML = previewFiles.map((file) => `<option value="${escapeHtml(file)}">${escapeHtml(file)}</option>`).join("");
-  els.filePicker.addEventListener("change", () => previewFile(els.filePicker.value), { once: true });
+  els.filePicker.onchange = () => previewFile(els.filePicker.value);
   previewTree();
-  previewFile("output/family-ties-vault/People/Ada Hart Whitfield.md");
+  previewFile(`output/family-ties-vault/People/${result.packet.defaultPerson}.md`);
 }
 
 async function previewFile(path) {
@@ -130,10 +150,7 @@ async function runDemo() {
     const response = await fetch("/api/runs", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        packet: "whitfield-hart-demo",
-        rawText: els.rawText.value
-      })
+      body: JSON.stringify({ packet: els.familyPicker.value })
     });
     if (!response.ok) throw new Error("Run failed");
     renderRun(await response.json());
@@ -147,10 +164,12 @@ async function runDemo() {
 
 els.runDemo.addEventListener("click", runDemo);
 els.resetDemo.addEventListener("click", resetView);
-els.rawText.addEventListener("input", () => {
-  els.rawTextCount.textContent = `${els.rawText.value.length}/6000 characters`;
+els.familyPicker.addEventListener("change", async () => {
+  renderSelectedFamily();
+  resetView();
+  await loadSources();
 });
 
 resetView();
 loadStatus();
-loadSources();
+loadDemoFamilies();

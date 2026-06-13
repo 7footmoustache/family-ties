@@ -4,7 +4,7 @@
 This is Family Ties. The outcome is a portable Obsidian vault generated from a demo-safe family-history source packet.
 
 **0:10-0:25**  
-I can optionally paste demo-safe raw notes, then click Run sandbox demo. The app creates a fresh workspace with a manifest, scoped input files, task instructions, output directories, and an audit log. That mirrors the Sandbox Agents pattern: the harness controls the run, while the sandbox owns file work and generated artifacts.
+I click Run sandbox demo. The app creates a fresh workspace with a manifest, scoped input files, task instructions, output directories, and an audit log. That mirrors the Sandbox Agents pattern: the harness controls the run, while the sandbox owns file work and generated artifacts.
 
 **0:25-0:45**  
 The run writes linked Markdown notes for people, sources, places, and events. It also creates graph data, a Mermaid family tree note, and an SVG preview. The artifact is not a chat transcript; it is a knowledge workspace another app can inspect.

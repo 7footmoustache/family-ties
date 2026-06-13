@@ -419,8 +419,8 @@ function link(name, folder = "People") {
   return `[[${folder}/${name}|${name}]]`;
 }
 
-function sourceLink(sourceId) {
-  const source = sourcePacket.sources.find((item) => item.id === sourceId);
+function sourceLink(sourceId, family) {
+  const source = family.sourcePacket.sources.find((item) => item.id === sourceId);
   return source ? `[[Sources/${sourceFileName(source)}|${source.title}]]` : sourceId;
 }
 
@@ -437,75 +437,115 @@ function yamlList(items) {
   return `\n${items.map((item) => `  - "${item.replaceAll('"', '\\"')}"`).join("\n")}`;
 }
 
-function personMarkdown(person) {
+function personMarkdown(person, family) {
   const relationshipLines = [
     ...person.parents.map((name) => `- Parent: ${link(name)}`),
     ...person.spouses.map((name) => `- Spouse: ${link(name)}`),
     ...person.children.map((name) => `- Child: ${link(name)}`),
-    ...(person.siblings || []).map((name) => `- Sibling: ${link(name)}`)
+    ...(person.siblings || []).map((name) => `- Sibling: ${link(name)}`),
+    ...family.relationships
+      .filter(([from, to, kind]) => kind === "sibling" && (from === person.name || to === person.name))
+      .map(([from, to]) => `- Sibling: ${link(from === person.name ? to : from)}`)
   ];
   const researchQuestions = person.confidence === "low"
     ? "\n## Needs Review\n\n- This person is supported by a single source. Look for a birth, death, census, or probate record before treating the relationship as confirmed.\n"
     : "";
 
-  return `---\ntype: person\nname: "${person.name}"\nbirth: "${person.birth}"\ndeath: "${person.death}"\nconfidence: "${person.confidence}"\nparents:${yamlList(person.parents)}\nspouses:${yamlList(person.spouses)}\nchildren:${yamlList(person.children)}\nsources:${yamlList(person.sources)}\n---\n\n# ${person.name}\n\n${person.summary}\n\n## Relationships\n\n${relationshipLines.length ? relationshipLines.join("\n") : "- No direct relationships confirmed in the demo packet."}\n\n## Places\n\n${person.places.length ? person.places.map((place) => `- [[Places/${place}|${place}]]`).join("\n") : "- No place confirmed yet."}\n\n## Evidence\n\n${person.sources.map((source) => `- ${sourceLink(source)}`).join("\n")}${researchQuestions}`;
+  return `---\ntype: person\nname: "${person.name}"\nbirth: "${person.birth}"\ndeath: "${person.death}"\nconfidence: "${person.confidence}"\nparents:${yamlList(person.parents)}\nspouses:${yamlList(person.spouses)}\nchildren:${yamlList(person.children)}\nsources:${yamlList(person.sources)}\n---\n\n# ${person.name}\n\n${person.summary}\n\n## Relationships\n\n${relationshipLines.length ? relationshipLines.join("\n") : "- No direct relationships confirmed in the demo packet."}\n\n## Places\n\n${person.places.length ? person.places.map((place) => `- [[Places/${place}|${place}]]`).join("\n") : "- No place confirmed yet."}\n\n## Evidence\n\n${person.sources.map((source) => `- ${sourceLink(source, family)}`).join("\n")}${researchQuestions}`;
 }
 
-function sourceMarkdown(source) {
-  return `---\ntype: source\nsource_id: "${source.id}"\nsource_type: "${source.type}"\n---\n\n# ${source.title}\n\n${source.text}\n\n## Extracted Leads\n\n${people.filter((person) => person.sources.includes(source.id)).map((person) => `- ${link(person.name)}`).join("\n")}\n`;
+function sourceMarkdown(source, family) {
+  return `---\ntype: source\nsource_id: "${source.id}"\nsource_type: "${source.type}"\n---\n\n# ${source.title}\n\n${source.text}\n\n## Extracted Leads\n\n${family.people.filter((person) => person.sources.includes(source.id)).map((person) => `- ${link(person.name)}`).join("\n")}\n`;
 }
 
-function placeMarkdown(place) {
-  const linkedPeople = people.filter((person) => person.places.includes(place.name));
-  return `---\ntype: place\nname: "${place.name}"\nsources:${yamlList(place.sources)}\n---\n\n# ${place.name}\n\n${place.summary}\n\n## People\n\n${linkedPeople.map((person) => `- ${link(person.name)}`).join("\n")}\n\n## Evidence\n\n${place.sources.map((source) => `- ${sourceLink(source)}`).join("\n")}\n`;
+function placeMarkdown(place, family) {
+  const linkedPeople = family.people.filter((person) => person.places.includes(place.name));
+  return `---\ntype: place\nname: "${place.name}"\nsources:${yamlList(place.sources)}\n---\n\n# ${place.name}\n\n${place.summary}\n\n## People\n\n${linkedPeople.map((person) => `- ${link(person.name)}`).join("\n")}\n\n## Evidence\n\n${place.sources.map((source) => `- ${sourceLink(source, family)}`).join("\n")}\n`;
 }
 
-function eventMarkdown(event) {
-  return `---\ntype: event\ndate: "${event.date}"\npeople:${yamlList(event.people)}\nsources:${yamlList(event.sources)}\n---\n\n# ${event.name}\n\n${event.summary}\n\n## People\n\n${event.people.map((person) => `- ${link(person)}`).join("\n")}\n\n## Evidence\n\n${event.sources.map((source) => `- ${sourceLink(source)}`).join("\n")}\n`;
+function eventMarkdown(event, family) {
+  return `---\ntype: event\ndate: "${event.date}"\npeople:${yamlList(event.people)}\nsources:${yamlList(event.sources)}\n---\n\n# ${event.name}\n\n${event.summary}\n\n## People\n\n${event.people.map((person) => `- ${link(person)}`).join("\n")}\n\n## Evidence\n\n${event.sources.map((source) => `- ${sourceLink(source, family)}`).join("\n")}\n`;
 }
 
-function mermaidTree() {
+function mermaidTree(family) {
   const nodeId = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
   const lines = ["```mermaid", "flowchart TD"];
-  for (const person of people) {
+  for (const person of family.people) {
     lines.push(`  ${nodeId(person.name)}["${person.name}"]`);
   }
-  for (const [from, to, kind] of relationships) {
-    const arrow = kind === "spouse" ? "---" : "-- parent -->";
+  for (const [from, to, kind] of family.relationships) {
+    const arrow = kind === "spouse" ? "---" : kind === "sibling" ? "-. sibling .-" : "-- parent -->";
     lines.push(`  ${nodeId(from)} ${arrow} ${nodeId(to)}`);
   }
   lines.push("```");
   return lines.join("\n");
 }
 
-function treeSvg() {
-  const nodes = [
-    ["Jonah Whitfield", 90, 40],
-    ["Ruth Bell", 280, 40],
-    ["Samuel Whitfield", 185, 140],
-    ["Elias Hart", 520, 40],
-    ["Nora Vale Hart", 710, 40],
-    ["Ada Hart Whitfield", 615, 140],
-    ["Clara Hart", 820, 140],
-    ["Martha Whitfield Reed", 315, 270],
-    ["Thomas Whitfield", 530, 270]
-  ];
+function escapeXml(value) {
+  return String(value).replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    "\"": "&quot;",
+    "'": "&apos;"
+  }[char]));
+}
+
+function treeSvg(family) {
+  const parentEdges = family.relationships.filter(([, , kind]) => kind === "parent");
+  const depthByName = new Map(family.people.map((person) => [person.name, 0]));
+  for (let pass = 0; pass < family.people.length; pass += 1) {
+    let changed = false;
+    for (const [from, to] of parentEdges) {
+      const nextDepth = (depthByName.get(from) || 0) + 1;
+      if (nextDepth > (depthByName.get(to) || 0)) {
+        depthByName.set(to, nextDepth);
+        changed = true;
+      }
+    }
+    if (!changed) break;
+  }
+
+  const rows = new Map();
+  for (const person of family.people) {
+    const row = depthByName.get(person.name) || 0;
+    rows.set(row, [...(rows.get(row) || []), person]);
+  }
+
+  const nodeWidth = 172;
+  const nodeHeight = 50;
+  const xGap = 34;
+  const yGap = 82;
+  const padding = 28;
+  const maxColumns = Math.max(...[...rows.values()].map((row) => row.length));
+  const width = Math.max(980, padding * 2 + maxColumns * nodeWidth + (maxColumns - 1) * xGap);
+  const height = padding * 2 + rows.size * nodeHeight + (rows.size - 1) * yGap;
+  const nodes = [];
+
+  for (const [rowIndex, row] of [...rows.entries()].sort(([a], [b]) => a - b)) {
+    const rowWidth = row.length * nodeWidth + (row.length - 1) * xGap;
+    const startX = (width - rowWidth) / 2;
+    row.forEach((person, index) => {
+      nodes.push([person.name, startX + index * (nodeWidth + xGap), padding + rowIndex * (nodeHeight + yGap)]);
+    });
+  }
+
   const byName = Object.fromEntries(nodes.map(([name, x, y]) => [name, { x, y }]));
-  const edgeLines = relationships.map(([from, to, kind]) => {
+  const edgeLines = family.relationships.map(([from, to, kind]) => {
     const a = byName[from];
     const b = byName[to];
     if (!a || !b) return "";
-    return `<line x1="${a.x + 75}" y1="${a.y + 24}" x2="${b.x + 75}" y2="${b.y + 24}" class="${kind}" />`;
+    return `<line x1="${a.x + nodeWidth / 2}" y1="${a.y + nodeHeight / 2}" x2="${b.x + nodeWidth / 2}" y2="${b.y + nodeHeight / 2}" class="${kind}" />`;
   }).join("\n");
   const nodeLines = nodes.map(([name, x, y]) => {
-    const person = people.find((item) => item.name === name);
-    return `<g><rect x="${x}" y="${y}" width="150" height="48" rx="8" class="node ${person?.confidence || "medium"}" /><text x="${x + 75}" y="${y + 29}" text-anchor="middle">${name}</text></g>`;
+    const person = family.people.find((item) => item.name === name);
+    return `<g><rect x="${x}" y="${y}" width="${nodeWidth}" height="${nodeHeight}" rx="8" class="node ${person?.confidence || "medium"}" /><text x="${x + nodeWidth / 2}" y="${y + 30}" text-anchor="middle">${escapeXml(name)}</text></g>`;
   }).join("\n");
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 350" role="img" aria-label="Family tree for the Whitfield and Hart demo packet">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Family tree for the ${escapeXml(family.label)} demo packet">
   <style>
-    .parent{stroke:#2f6f5e;stroke-width:2}.spouse{stroke:#946b2d;stroke-width:2;stroke-dasharray:6 5}
+    .parent{stroke:#2f6f5e;stroke-width:2}.spouse{stroke:#946b2d;stroke-width:2;stroke-dasharray:6 5}.sibling{stroke:#245f91;stroke-width:2;stroke-dasharray:2 5}
     .node{fill:#fff;stroke:#c8d0d7;stroke-width:1.5}.high{stroke:#2f6f5e}.medium{stroke:#946b2d}.low{stroke:#b75248}
-    text{font:600 13px system-ui, sans-serif;fill:#162129}
+    text{font:600 12px system-ui, sans-serif;fill:#162129}
   </style>
   ${edgeLines}
   ${nodeLines}
@@ -519,14 +559,15 @@ async function writeRunFile(runDir, relativePath, content) {
 }
 
 async function createFamilyVaultRun(options = {}) {
-  const rawText = typeof options.rawText === "string" ? options.rawText.trim().slice(0, 6000) : "";
+  const family = getDemoFamily(options.packet);
+  const { sourcePacket, people, relationships, places, events } = family;
   const runId = `run-${new Date().toISOString().replace(/[:.]/g, "-")}-${randomUUID().slice(0, 8)}`;
   const runDir = join(RUN_ROOT, runId);
   const vaultRoot = "output/family-ties-vault";
   const log = [
     "Created fresh sandbox workspace",
-    "Materialized manifest with demo-safe input packet",
-    rawText ? "Mounted source packet and raw notes under input/" : "Mounted source packet under input/source-packet.json",
+    `Materialized manifest with ${family.label} input packet`,
+    "Mounted source packet under input/source-packet.json",
     "Wrote task contract under instructions/task.md",
     "Extracted people, sources, places, events, and relationships",
     "Generated Obsidian-compatible Markdown vault",
@@ -537,10 +578,11 @@ async function createFamilyVaultRun(options = {}) {
   const manifest = {
     runId,
     mode: "local-sandbox-demo",
+    packet: family.id,
+    packetLabel: family.label,
     note: "This dependency-light demo mirrors the Agents SDK sandbox contract: fresh workspace, relative paths, scoped input, output inspection, no secrets.",
     entries: {
       "input/source-packet.json": "Synthetic family-history source packet",
-      ...(rawText ? { "input/raw-notes.txt": "Optional demo-safe raw notes pasted in the app" } : {}),
       "instructions/task.md": "Agent task contract",
       "output/family-ties-vault/": "Generated Obsidian vault",
       "output/tree/family-tree.svg": "Visual preview artifact"
@@ -554,34 +596,30 @@ async function createFamilyVaultRun(options = {}) {
     ]
   };
 
-  const task = `# Family Ties task\n\nBuild an Obsidian-compatible family-history vault from input/source-packet.json${rawText ? " and input/raw-notes.txt" : ""}.\n\nRules:\n\n- Use only demo-safe source data in the workspace.\n- Write one Markdown note per person, source, place, and event.\n- Use YAML frontmatter and Obsidian wikilinks.\n- Preserve citations back to Sources notes.\n- Mark low-confidence relationships as Needs Review.\n- Export graph.json and a visual family tree.\n${rawText ? "- Preserve pasted raw notes as a source note and queue them for structured extraction.\n" : ""}`;
+  const task = `# Family Ties task\n\nBuild an Obsidian-compatible family-history vault from input/source-packet.json.\n\nRules:\n\n- Use only demo-safe source data in the workspace.\n- Write one Markdown note per person, source, place, and event.\n- Use YAML frontmatter and Obsidian wikilinks.\n- Preserve citations back to Sources notes.\n- Mark low-confidence relationships as Needs Review.\n- Export graph.json and a visual family tree.\n`;
 
   await mkdir(runDir, { recursive: true });
   await writeRunFile(runDir, "manifest.json", JSON.stringify(manifest, null, 2));
   await writeRunFile(runDir, "input/source-packet.json", JSON.stringify(sourcePacket, null, 2));
-  if (rawText) {
-    await writeRunFile(runDir, "input/raw-notes.txt", rawText);
-  }
   await writeRunFile(runDir, "instructions/task.md", task);
 
-  await writeRunFile(runDir, `${vaultRoot}/index.md`, `---\ntype: index\nproject: "Family Ties"\n---\n\n# Family Ties Vault\n\nThis Obsidian-compatible vault was generated from a synthetic source packet inside a sandbox-style workspace.\n\n## Start Here\n\n- [[People/Ada Hart Whitfield|Ada Hart Whitfield]]\n- [[People/Samuel Whitfield|Samuel Whitfield]]\n- [[family-tree|Family Tree]]\n- [[research-log|Research Log]]\n\n## Review Queue\n\n- [[People/Jonah Whitfield|Jonah Whitfield]] needs more evidence.\n- [[People/Ruth Bell|Ruth Bell]] needs more evidence.\n`);
-  await writeRunFile(runDir, `${vaultRoot}/family-tree.md`, `# Family Tree\n\n${mermaidTree()}\n\n## Legend\n\n- Solid labeled edges indicate parent relationships.\n- Dashed edges indicate spouse relationships.\n- Low-confidence people remain linked but marked in their pages.\n`);
-  await writeRunFile(runDir, `${vaultRoot}/research-log.md`, `# Research Log\n\n${log.map((line) => `- ${line}`).join("\n")}\n\n## Future Questions\n\n- Find independent records for Jonah Whitfield and Ruth Bell.\n- Confirm whether Martha Whitfield Reed's married surname appears in a marriage record.\n${rawText ? "- Extract structured people, places, dates, and relationships from [[Sources/Pasted Raw Notes|Pasted Raw Notes]].\n" : ""}- Add a Q&A layer by indexing this vault from a separate retrieval app.\n`);
+  const reviewQueue = people.filter((person) => person.confidence === "low").map((person) => person.name);
+  const futureQuestions = family.futureQuestions;
+  await writeRunFile(runDir, `${vaultRoot}/index.md`, `---\ntype: index\nproject: "Family Ties"\npacket: "${family.label}"\n---\n\n# Family Ties Vault: ${family.label}\n\nThis Obsidian-compatible vault was generated from a demo-safe source packet inside a sandbox-style workspace.\n\n## Start Here\n\n${family.startPeople.map((name) => `- [[People/${name}|${name}]]`).join("\n")}\n- [[family-tree|Family Tree]]\n- [[research-log|Research Log]]\n\n## Review Queue\n\n${reviewQueue.length ? reviewQueue.map((name) => `- [[People/${name}|${name}]] needs more evidence.`).join("\n") : "- No low-confidence people in this packet."}\n`);
+  await writeRunFile(runDir, `${vaultRoot}/family-tree.md`, `# Family Tree\n\n${mermaidTree(family)}\n\n## Legend\n\n- Solid labeled edges indicate parent relationships.\n- Dashed gold edges indicate spouse relationships.\n- Dotted blue edges indicate sibling relationships.\n- Low-confidence people remain linked but marked in their pages.\n`);
+  await writeRunFile(runDir, `${vaultRoot}/research-log.md`, `# Research Log\n\n${log.map((line) => `- ${line}`).join("\n")}\n\n## Future Questions\n\n${futureQuestions.map((question) => `- ${question}`).join("\n")}\n`);
 
   for (const person of people) {
-    await writeRunFile(runDir, `${vaultRoot}/People/${person.name}.md`, personMarkdown(person));
+    await writeRunFile(runDir, `${vaultRoot}/People/${person.name}.md`, personMarkdown(person, family));
   }
   for (const source of sourcePacket.sources) {
-    await writeRunFile(runDir, `${vaultRoot}/Sources/${sourceFileName(source)}.md`, sourceMarkdown(source));
-  }
-  if (rawText) {
-    await writeRunFile(runDir, `${vaultRoot}/Sources/Pasted Raw Notes.md`, `---\ntype: source\nsource_id: "S-RAW-NOTES"\nsource_type: "pasted-text"\nstatus: "queued-for-extraction"\n---\n\n# Pasted Raw Notes\n\nThese notes were pasted into the app and mounted into the sandbox-style workspace as \`input/raw-notes.txt\`.\n\n## Raw Text\n\n${rawText}\n\n## Review Task\n\n- Extract people, dates, places, and relationships before merging these notes into person pages.\n- Keep any uncertain relationships in the review queue.\n`);
+    await writeRunFile(runDir, `${vaultRoot}/Sources/${sourceFileName(source)}.md`, sourceMarkdown(source, family));
   }
   for (const place of places) {
-    await writeRunFile(runDir, `${vaultRoot}/Places/${place.name}.md`, placeMarkdown(place));
+    await writeRunFile(runDir, `${vaultRoot}/Places/${place.name}.md`, placeMarkdown(place, family));
   }
   for (const event of events) {
-    await writeRunFile(runDir, `${vaultRoot}/Events/${event.name}.md`, eventMarkdown(event));
+    await writeRunFile(runDir, `${vaultRoot}/Events/${event.name}.md`, eventMarkdown(event, family));
   }
 
   const graph = {
@@ -595,7 +633,7 @@ async function createFamilyVaultRun(options = {}) {
     sources: sourcePacket.sources.map(({ id, title, type }) => ({ id, title, type }))
   };
   await writeRunFile(runDir, `${vaultRoot}/graph.json`, JSON.stringify(graph, null, 2));
-  await writeRunFile(runDir, "output/tree/family-tree.svg", treeSvg());
+  await writeRunFile(runDir, "output/tree/family-tree.svg", treeSvg(family));
   await writeRunFile(runDir, "audit-log.json", JSON.stringify(log.map((message, index) => ({
     step: index + 1,
     message,
@@ -605,6 +643,11 @@ async function createFamilyVaultRun(options = {}) {
   return {
     runId,
     runDir,
+    packet: {
+      id: family.id,
+      label: family.label,
+      defaultPerson: family.defaultPerson
+    },
     manifest,
     graph,
     log,
@@ -618,16 +661,15 @@ async function createFamilyVaultRun(options = {}) {
       `${vaultRoot}/graph.json`,
       "output/tree/family-tree.svg",
       "audit-log.json",
-      ...(rawText ? ["input/raw-notes.txt", `${vaultRoot}/Sources/Pasted Raw Notes.md`] : []),
       ...people.map((person) => `${vaultRoot}/People/${person.name}.md`),
       ...sourcePacket.sources.map((source) => `${vaultRoot}/Sources/${sourceFileName(source)}.md`)
     ],
-    reviewQueue: people.filter((person) => person.confidence === "low").map((person) => person.name),
+    reviewQueue,
     stats: {
       people: people.length,
-      sources: sourcePacket.sources.length + (rawText ? 1 : 0),
+      sources: sourcePacket.sources.length,
       relationships: relationships.length,
-      vaultFiles: 3 + people.length + sourcePacket.sources.length + (rawText ? 1 : 0) + places.length + events.length + 1
+      vaultFiles: 3 + people.length + sourcePacket.sources.length + places.length + events.length + 1
     },
     options
   };
@@ -672,8 +714,22 @@ const server = createServer(async (req, res) => {
       return;
     }
 
+    if (req.method === "GET" && url.pathname === "/api/demo-families") {
+      json(res, 200, Object.values(demoFamilies).map((family) => ({
+        id: family.id,
+        label: family.label,
+        shortLabel: family.shortLabel,
+        description: family.description,
+        privacy: family.privacy,
+        people: family.people.length,
+        sources: family.sourcePacket.sources.length,
+        relationships: family.relationships.length
+      })));
+      return;
+    }
+
     if (req.method === "GET" && url.pathname === "/api/source-packet") {
-      json(res, 200, sourcePacket);
+      json(res, 200, getDemoFamily(url.searchParams.get("packet")).sourcePacket);
       return;
     }
 
