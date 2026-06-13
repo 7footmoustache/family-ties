@@ -1,6 +1,8 @@
 const els = {
   setupStatus: document.querySelector("#setupStatus"),
   runStatus: document.querySelector("#runStatus"),
+  rawText: document.querySelector("#rawText"),
+  rawTextCount: document.querySelector("#rawTextCount"),
   runDemo: document.querySelector("#runDemo"),
   resetDemo: document.querySelector("#resetDemo"),
   sources: document.querySelector("#sources"),
@@ -128,7 +130,10 @@ async function runDemo() {
     const response = await fetch("/api/runs", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ packet: "whitfield-hart-demo" })
+      body: JSON.stringify({
+        packet: "whitfield-hart-demo",
+        rawText: els.rawText.value
+      })
     });
     if (!response.ok) throw new Error("Run failed");
     renderRun(await response.json());
@@ -142,6 +147,9 @@ async function runDemo() {
 
 els.runDemo.addEventListener("click", runDemo);
 els.resetDemo.addEventListener("click", resetView);
+els.rawText.addEventListener("input", () => {
+  els.rawTextCount.textContent = `${els.rawText.value.length}/6000 characters`;
+});
 
 resetView();
 loadStatus();

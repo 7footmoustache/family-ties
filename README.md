@@ -59,7 +59,8 @@ That file is included as integration reference because the take-home prototype i
 ## Demo flow
 
 1. Click **Run sandbox demo**.
-2. The app creates a fresh workspace and materializes a demo-safe source packet.
+2. Optionally paste demo-safe raw notes, excerpts, or transcribed records.
+3. The app creates a fresh workspace and materializes a demo-safe source packet.
 3. The run generates an Obsidian vault with wikilinks and YAML frontmatter.
 4. The UI previews the visual tree and a generated Markdown note.
 5. The review queue flags low-confidence people instead of pretending the evidence is certain.
@@ -118,6 +119,7 @@ For this assignment, Q&A is documented as an extension rather than built into th
 
 - The default runner is deterministic and local so reviewers can run the demo without credentials.
 - The included source packet is synthetic and demo-safe.
+- Optional raw text intake is mounted into `input/raw-notes.txt` and preserved as `Sources/Pasted Raw Notes.md`; the local runner queues it for extraction, while the real Sandbox Agent path would structure it.
 - Web research is represented as source notes in the packet; a production version would add a controlled, allowlisted research tool.
 - The real Agents SDK adapter is included as reference but not required for the local demo path.
 - Generated files are not zipped by the UI, but they are written to `.family-ties-runs/<run-id>/output/family-ties-vault/`.

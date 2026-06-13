@@ -237,6 +237,172 @@ const events = [
   }
 ];
 
+const demoFamilies = {
+  "whitfield-hart-demo": {
+    id: "whitfield-hart-demo",
+    label: "Whitfield-Hart",
+    shortLabel: "Mill town family",
+    description: "Synthetic family-history packet with census, marriage, clipping, and obituary evidence.",
+    privacy: sourcePacket.privacy,
+    defaultPerson: "Ada Hart Whitfield",
+    startPeople: ["Ada Hart Whitfield", "Samuel Whitfield"],
+    futureQuestions: [
+      "Find independent records for Jonah Whitfield and Ruth Bell.",
+      "Confirm whether Martha Whitfield Reed's married surname appears in a marriage record.",
+      "Add a Q&A layer by indexing this vault from a separate retrieval app."
+    ],
+    sourcePacket,
+    people,
+    relationships,
+    places,
+    events
+  },
+  "windsor-lineage-demo": {
+    id: "windsor-lineage-demo",
+    label: "British Royal Family",
+    shortLabel: "Windsor lineage",
+    description: "Public-history style packet that shows a deeper, multi-generation royal line.",
+    privacy: "Public figures summarized from demo-safe public-history extracts.",
+    defaultPerson: "Charles III",
+    startPeople: ["Charles III", "William, Prince of Wales", "Queen Elizabeth II"],
+    futureQuestions: [
+      "Add collateral lines for Princess Anne, Prince Andrew, and Prince Edward.",
+      "Separate constitutional succession notes from biographical family notes.",
+      "Attach stronger source metadata for reign dates, titles, and residence changes."
+    ],
+    sourcePacket: {
+      title: "House of Windsor Public-History Demo Packet",
+      privacy: "Public figures summarized from demo-safe public-history extracts.",
+      sources: [
+        {
+          id: "S-WINDSOR-1936-ACCESSION",
+          title: "Royal Almanac Extract: George VI Accession",
+          type: "reference",
+          text: "George VI, second son of George V and Queen Mary, became king in 1936. His consort was Elizabeth Bowes-Lyon, later Queen Elizabeth The Queen Mother."
+        },
+        {
+          id: "S-WINDSOR-1947-MARRIAGE",
+          title: "Marriage Notice: Elizabeth and Philip, 1947",
+          type: "newspaper",
+          text: "Princess Elizabeth married Philip Mountbatten at Westminster Abbey in 1947. The notice identifies Elizabeth as daughter of George VI and Elizabeth Bowes-Lyon."
+        },
+        {
+          id: "S-WINDSOR-1948-BIRTH",
+          title: "Birth Bulletin: Prince Charles, 1948",
+          type: "court-circular",
+          text: "Prince Charles was born at Buckingham Palace in 1948, the first child of Princess Elizabeth and Prince Philip."
+        },
+        {
+          id: "S-WALES-1982-BIRTH",
+          title: "Birth Bulletin: Prince William, 1982",
+          type: "court-circular",
+          text: "Prince William was born in 1982, elder son of Charles, Prince of Wales, and Diana, Princess of Wales."
+        },
+        {
+          id: "S-WALES-2011-MARRIAGE",
+          title: "Marriage Notice: William and Catherine, 2011",
+          type: "newspaper",
+          text: "Prince William married Catherine Middleton in 2011. The couple later became Prince and Princess of Wales."
+        },
+        {
+          id: "S-WALES-CHILDREN",
+          title: "Royal Household Family Summary: Wales Children",
+          type: "official-summary",
+          text: "The Prince and Princess of Wales have three children: Prince George, Princess Charlotte, and Prince Louis."
+        }
+      ]
+    },
+    people: [
+      { id: "george-v", name: "George V", type: "person", birth: "1865", death: "1936", places: ["London England"], parents: [], spouses: ["Queen Mary"], children: ["George VI"], sources: ["S-WINDSOR-1936-ACCESSION"], summary: "George V anchors the older generation of this public-history demo packet.", confidence: "medium" },
+      { id: "queen-mary", name: "Queen Mary", type: "person", birth: "1867", death: "1953", places: ["London England"], parents: [], spouses: ["George V"], children: ["George VI"], sources: ["S-WINDSOR-1936-ACCESSION"], summary: "Queen Mary is included as George VI's mother in the lineage packet.", confidence: "medium" },
+      { id: "george-vi", name: "George VI", type: "person", birth: "1895", death: "1952", places: ["London England"], parents: ["George V", "Queen Mary"], spouses: ["Elizabeth Bowes-Lyon"], children: ["Queen Elizabeth II"], sources: ["S-WINDSOR-1936-ACCESSION", "S-WINDSOR-1947-MARRIAGE"], summary: "George VI connects the earlier House of Windsor generation to Queen Elizabeth II.", confidence: "high" },
+      { id: "elizabeth-bowes-lyon", name: "Elizabeth Bowes-Lyon", type: "person", birth: "1900", death: "2002", places: ["London England"], parents: [], spouses: ["George VI"], children: ["Queen Elizabeth II"], sources: ["S-WINDSOR-1936-ACCESSION", "S-WINDSOR-1947-MARRIAGE"], summary: "Elizabeth Bowes-Lyon appears as George VI's consort and Queen Elizabeth II's mother.", confidence: "high" },
+      { id: "queen-elizabeth-ii", name: "Queen Elizabeth II", type: "person", birth: "1926", death: "2022", places: ["London England", "Windsor England"], parents: ["George VI", "Elizabeth Bowes-Lyon"], spouses: ["Prince Philip"], children: ["Charles III", "Anne, Princess Royal"], sources: ["S-WINDSOR-1947-MARRIAGE", "S-WINDSOR-1948-BIRTH"], summary: "Queen Elizabeth II is the central bridge between the twentieth-century Windsor line and the current direct line.", confidence: "high" },
+      { id: "prince-philip", name: "Prince Philip", type: "person", birth: "1921", death: "2021", places: ["London England", "Windsor England"], parents: [], spouses: ["Queen Elizabeth II"], children: ["Charles III", "Anne, Princess Royal"], sources: ["S-WINDSOR-1947-MARRIAGE", "S-WINDSOR-1948-BIRTH"], summary: "Prince Philip is represented as spouse of Queen Elizabeth II and father of Charles III and Anne.", confidence: "high" },
+      { id: "charles-iii", name: "Charles III", type: "person", birth: "1948", death: "", places: ["London England"], parents: ["Queen Elizabeth II", "Prince Philip"], spouses: ["Diana, Princess of Wales"], children: ["William, Prince of Wales", "Prince Harry, Duke of Sussex"], sources: ["S-WINDSOR-1948-BIRTH", "S-WALES-1982-BIRTH"], summary: "Charles III is included as the current monarch and father of William and Harry.", confidence: "high" },
+      { id: "diana-princess-of-wales", name: "Diana, Princess of Wales", type: "person", birth: "1961", death: "1997", places: ["London England"], parents: [], spouses: ["Charles III"], children: ["William, Prince of Wales", "Prince Harry, Duke of Sussex"], sources: ["S-WALES-1982-BIRTH"], summary: "Diana is represented as mother of William and Harry in the direct-line packet.", confidence: "high" },
+      { id: "anne-princess-royal", name: "Anne, Princess Royal", type: "person", birth: "1950", death: "", places: ["London England"], parents: ["Queen Elizabeth II", "Prince Philip"], spouses: [], children: [], sources: ["S-WINDSOR-1948-BIRTH"], summary: "Anne appears as a collateral child of Elizabeth II and Philip, showing the vault can include siblings without expanding every branch.", confidence: "medium" },
+      { id: "william-prince-of-wales", name: "William, Prince of Wales", type: "person", birth: "1982", death: "", places: ["London England"], parents: ["Charles III", "Diana, Princess of Wales"], spouses: ["Catherine, Princess of Wales"], children: ["Prince George of Wales", "Princess Charlotte of Wales", "Prince Louis of Wales"], sources: ["S-WALES-1982-BIRTH", "S-WALES-2011-MARRIAGE", "S-WALES-CHILDREN"], summary: "William is the direct-line bridge from Charles III to the Wales children.", confidence: "high" },
+      { id: "catherine-princess-of-wales", name: "Catherine, Princess of Wales", type: "person", birth: "1982", death: "", places: ["London England"], parents: [], spouses: ["William, Prince of Wales"], children: ["Prince George of Wales", "Princess Charlotte of Wales", "Prince Louis of Wales"], sources: ["S-WALES-2011-MARRIAGE", "S-WALES-CHILDREN"], summary: "Catherine is represented as spouse of William and mother of George, Charlotte, and Louis.", confidence: "high" },
+      { id: "prince-harry-duke-of-sussex", name: "Prince Harry, Duke of Sussex", type: "person", birth: "1984", death: "", places: ["London England"], parents: ["Charles III", "Diana, Princess of Wales"], spouses: [], children: [], sources: ["S-WALES-1982-BIRTH"], summary: "Harry is included as William's sibling and Charles III's younger son, with this packet leaving his branch for later expansion.", confidence: "medium" },
+      { id: "prince-george-of-wales", name: "Prince George of Wales", type: "person", birth: "2013", death: "", places: ["London England"], parents: ["William, Prince of Wales", "Catherine, Princess of Wales"], spouses: [], children: [], sources: ["S-WALES-CHILDREN"], summary: "Prince George appears as the eldest child in the Wales family summary.", confidence: "high" },
+      { id: "princess-charlotte-of-wales", name: "Princess Charlotte of Wales", type: "person", birth: "2015", death: "", places: ["London England"], parents: ["William, Prince of Wales", "Catherine, Princess of Wales"], spouses: [], children: [], sources: ["S-WALES-CHILDREN"], summary: "Princess Charlotte appears as the second child in the Wales family summary.", confidence: "high" },
+      { id: "prince-louis-of-wales", name: "Prince Louis of Wales", type: "person", birth: "2018", death: "", places: ["London England"], parents: ["William, Prince of Wales", "Catherine, Princess of Wales"], spouses: [], children: [], sources: ["S-WALES-CHILDREN"], summary: "Prince Louis appears as the youngest child in the Wales family summary.", confidence: "high" }
+    ],
+    relationships: [
+      ["George V", "George VI", "parent"], ["Queen Mary", "George VI", "parent"], ["George V", "Queen Mary", "spouse"],
+      ["George VI", "Queen Elizabeth II", "parent"], ["Elizabeth Bowes-Lyon", "Queen Elizabeth II", "parent"], ["George VI", "Elizabeth Bowes-Lyon", "spouse"],
+      ["Queen Elizabeth II", "Charles III", "parent"], ["Prince Philip", "Charles III", "parent"], ["Queen Elizabeth II", "Anne, Princess Royal", "parent"], ["Prince Philip", "Anne, Princess Royal", "parent"], ["Queen Elizabeth II", "Prince Philip", "spouse"],
+      ["Charles III", "William, Prince of Wales", "parent"], ["Diana, Princess of Wales", "William, Prince of Wales", "parent"], ["Charles III", "Prince Harry, Duke of Sussex", "parent"], ["Diana, Princess of Wales", "Prince Harry, Duke of Sussex", "parent"], ["Charles III", "Diana, Princess of Wales", "spouse"],
+      ["William, Prince of Wales", "Prince George of Wales", "parent"], ["Catherine, Princess of Wales", "Prince George of Wales", "parent"], ["William, Prince of Wales", "Princess Charlotte of Wales", "parent"], ["Catherine, Princess of Wales", "Princess Charlotte of Wales", "parent"], ["William, Prince of Wales", "Prince Louis of Wales", "parent"], ["Catherine, Princess of Wales", "Prince Louis of Wales", "parent"], ["William, Prince of Wales", "Catherine, Princess of Wales", "spouse"]
+    ],
+    places: [
+      { name: "London England", summary: "Primary public-stage location for the royal household records in this packet.", sources: ["S-WINDSOR-1936-ACCESSION", "S-WINDSOR-1947-MARRIAGE", "S-WINDSOR-1948-BIRTH", "S-WALES-1982-BIRTH", "S-WALES-2011-MARRIAGE", "S-WALES-CHILDREN"] },
+      { name: "Windsor England", summary: "Residence and dynastic place name associated with the House of Windsor.", sources: ["S-WINDSOR-1947-MARRIAGE", "S-WINDSOR-1948-BIRTH"] }
+    ],
+    events: [
+      { name: "1947 Marriage of Elizabeth and Philip", date: "1947-11-20", people: ["Queen Elizabeth II", "Prince Philip", "George VI", "Elizabeth Bowes-Lyon"], sources: ["S-WINDSOR-1947-MARRIAGE"], summary: "The marriage notice links Elizabeth and Philip before the next generation appears." },
+      { name: "1982 Birth of Prince William", date: "1982-06-21", people: ["William, Prince of Wales", "Charles III", "Diana, Princess of Wales"], sources: ["S-WALES-1982-BIRTH"], summary: "The birth bulletin establishes William as child of Charles and Diana." },
+      { name: "2011 Marriage of William and Catherine", date: "2011-04-29", people: ["William, Prince of Wales", "Catherine, Princess of Wales"], sources: ["S-WALES-2011-MARRIAGE"], summary: "The marriage notice starts the Wales family branch." }
+    ]
+  },
+  "fictional-mob-demo": {
+    id: "fictional-mob-demo",
+    label: "Fictional Mob Family",
+    shortLabel: "Noir crime family",
+    description: "A fully synthetic organized-crime family packet for testing aliases, uncertainty, and messy relationships.",
+    privacy: "Synthetic fictional records. No real people, real families, or allegations.",
+    defaultPerson: "Vittorio Romano",
+    startPeople: ["Vittorio Romano", "Rosa Romano", "Marco Romano"],
+    futureQuestions: [
+      "Resolve whether Luca Bianchi is kin, crew, or both.",
+      "Confirm the identity behind the initials M.R. in the warehouse ledger.",
+      "Split social relationships from biological family relationships in graph filters."
+    ],
+    sourcePacket: {
+      title: "Romano Family Fictional Noir Packet",
+      privacy: "Synthetic fictional records. No real people, real families, or allegations.",
+      sources: [
+        { id: "S-ROMANO-1952-MARRIAGE", title: "City Hall Marriage Index: Romano and Bellini, 1952", type: "civil-record", text: "Vittorio Romano married Rosa Bellini in 1952. Witnesses included Rosa's brother Enzo Bellini and cousin Matteo Bellini." },
+        { id: "S-ROMANO-1968-LEDGER", title: "Warehouse Ledger Fragment, 1968", type: "business-record", text: "Romano Imports payroll lists Vittorio, Rosa, sons Marco and Nico, and bookkeeper Lucia Romano. A side note references nephew Carlo Bellini." },
+        { id: "S-ROMANO-1974-ARTICLE", title: "Harbor Gazette Article, 1974", type: "newspaper", text: "The Romano family gathered at St. Brigid's for the wedding of Marco Romano and Elena Greco. Younger brother Nico was named best man." },
+        { id: "S-ROMANO-1981-COURT", title: "Fictional Court Exhibit: People v. Romano Imports, 1981", type: "court-record", text: "Exhibit identifies Vittorio Romano as company founder, Marco as operations manager, Nico as dock supervisor, and Lucia as accounts manager. Allegations are fictional and unresolved." },
+        { id: "S-ROMANO-1992-OBIT", title: "Obituary: Rosa Bellini Romano, 1992", type: "obituary", text: "Rosa Bellini Romano was survived by sons Marco and Nico Romano, daughter Lucia Romano, brother Enzo Bellini, and grandchildren Sofia and Dante Romano." }
+      ]
+    },
+    people: [
+      { id: "vittorio-romano", name: "Vittorio Romano", type: "person", birth: "1928", death: "1985", places: ["Port Mercer", "St Brigid Parish"], parents: [], spouses: ["Rosa Romano"], children: ["Marco Romano", "Nico Romano", "Lucia Romano"], sources: ["S-ROMANO-1952-MARRIAGE", "S-ROMANO-1968-LEDGER", "S-ROMANO-1981-COURT"], summary: "Vittorio is the fictional founder of Romano Imports and patriarch of the Romano branch.", confidence: "high" },
+      { id: "rosa-romano", name: "Rosa Romano", type: "person", birth: "1930", death: "1992", places: ["Port Mercer", "St Brigid Parish"], parents: [], spouses: ["Vittorio Romano"], children: ["Marco Romano", "Nico Romano", "Lucia Romano"], siblings: ["Enzo Bellini"], sources: ["S-ROMANO-1952-MARRIAGE", "S-ROMANO-1992-OBIT"], summary: "Rosa Bellini Romano connects the Romano and Bellini branches.", confidence: "high" },
+      { id: "enzo-bellini", name: "Enzo Bellini", type: "person", birth: "1934", death: "", places: ["Port Mercer"], parents: [], spouses: [], children: ["Carlo Bellini"], siblings: ["Rosa Romano"], sources: ["S-ROMANO-1952-MARRIAGE", "S-ROMANO-1992-OBIT"], summary: "Enzo is Rosa's brother and Carlo Bellini's likely father in the fictional packet.", confidence: "medium" },
+      { id: "marco-romano", name: "Marco Romano", type: "person", birth: "1954", death: "", places: ["Port Mercer", "St Brigid Parish"], parents: ["Vittorio Romano", "Rosa Romano"], spouses: ["Elena Romano"], children: ["Sofia Romano", "Dante Romano"], sources: ["S-ROMANO-1968-LEDGER", "S-ROMANO-1974-ARTICLE", "S-ROMANO-1981-COURT", "S-ROMANO-1992-OBIT"], summary: "Marco is the elder Romano son, named in family, business, and fictional court sources.", confidence: "high" },
+      { id: "elena-romano", name: "Elena Romano", type: "person", birth: "1956", death: "", places: ["St Brigid Parish"], parents: [], spouses: ["Marco Romano"], children: ["Sofia Romano", "Dante Romano"], sources: ["S-ROMANO-1974-ARTICLE"], summary: "Elena Greco Romano is supported by the wedding article and needs more independent records.", confidence: "low" },
+      { id: "nico-romano", name: "Nico Romano", type: "person", birth: "1958", death: "", places: ["Port Mercer"], parents: ["Vittorio Romano", "Rosa Romano"], spouses: [], children: [], sources: ["S-ROMANO-1968-LEDGER", "S-ROMANO-1974-ARTICLE", "S-ROMANO-1981-COURT", "S-ROMANO-1992-OBIT"], summary: "Nico is Marco's younger brother and appears in both family and business records.", confidence: "high" },
+      { id: "lucia-romano", name: "Lucia Romano", type: "person", birth: "1961", death: "", places: ["Port Mercer"], parents: ["Vittorio Romano", "Rosa Romano"], spouses: [], children: [], sources: ["S-ROMANO-1968-LEDGER", "S-ROMANO-1981-COURT", "S-ROMANO-1992-OBIT"], summary: "Lucia appears as daughter of Vittorio and Rosa and as accounts manager in the fictional exhibit.", confidence: "high" },
+      { id: "carlo-bellini", name: "Carlo Bellini", type: "person", birth: "1959", death: "", places: ["Port Mercer"], parents: ["Enzo Bellini"], spouses: [], children: [], sources: ["S-ROMANO-1968-LEDGER"], summary: "Carlo is named as a nephew in one ledger note; the packet marks his parentage as provisional.", confidence: "low" },
+      { id: "sofia-romano", name: "Sofia Romano", type: "person", birth: "1976", death: "", places: ["Port Mercer"], parents: ["Marco Romano", "Elena Romano"], spouses: [], children: [], sources: ["S-ROMANO-1992-OBIT"], summary: "Sofia is listed as Rosa's granddaughter in the obituary.", confidence: "medium" },
+      { id: "dante-romano", name: "Dante Romano", type: "person", birth: "1979", death: "", places: ["Port Mercer"], parents: ["Marco Romano", "Elena Romano"], spouses: [], children: [], sources: ["S-ROMANO-1992-OBIT"], summary: "Dante is listed as Rosa's grandson in the obituary.", confidence: "medium" },
+      { id: "luca-bianchi", name: "Luca Bianchi", type: "person", birth: "", death: "", places: ["Port Mercer"], parents: [], spouses: [], children: [], sources: ["S-ROMANO-1981-COURT"], summary: "Luca appears only in a fictional court exhibit as an associate, so he remains a non-family research lead.", confidence: "low" }
+    ],
+    relationships: [
+      ["Vittorio Romano", "Rosa Romano", "spouse"], ["Vittorio Romano", "Marco Romano", "parent"], ["Rosa Romano", "Marco Romano", "parent"], ["Vittorio Romano", "Nico Romano", "parent"], ["Rosa Romano", "Nico Romano", "parent"], ["Vittorio Romano", "Lucia Romano", "parent"], ["Rosa Romano", "Lucia Romano", "parent"],
+      ["Enzo Bellini", "Carlo Bellini", "parent"], ["Marco Romano", "Elena Romano", "spouse"], ["Marco Romano", "Sofia Romano", "parent"], ["Elena Romano", "Sofia Romano", "parent"], ["Marco Romano", "Dante Romano", "parent"], ["Elena Romano", "Dante Romano", "parent"], ["Rosa Romano", "Enzo Bellini", "sibling"], ["Marco Romano", "Nico Romano", "sibling"], ["Marco Romano", "Lucia Romano", "sibling"]
+    ],
+    places: [
+      { name: "Port Mercer", summary: "Fictional harbor city used as the business and family setting.", sources: ["S-ROMANO-1968-LEDGER", "S-ROMANO-1981-COURT", "S-ROMANO-1992-OBIT"] },
+      { name: "St Brigid Parish", summary: "Fictional parish where the family marriage and wedding notices cluster.", sources: ["S-ROMANO-1952-MARRIAGE", "S-ROMANO-1974-ARTICLE"] }
+    ],
+    events: [
+      { name: "1952 Marriage of Vittorio Romano and Rosa Bellini", date: "1952", people: ["Vittorio Romano", "Rosa Romano", "Enzo Bellini"], sources: ["S-ROMANO-1952-MARRIAGE"], summary: "The marriage index creates the Romano-Bellini connection." },
+      { name: "1974 Wedding of Marco Romano and Elena Greco", date: "1974", people: ["Marco Romano", "Elena Romano", "Nico Romano"], sources: ["S-ROMANO-1974-ARTICLE"], summary: "The wedding article supports Marco and Elena's marriage and Nico's sibling role." },
+      { name: "1992 Death of Rosa Romano", date: "1992", people: ["Rosa Romano", "Marco Romano", "Nico Romano", "Lucia Romano", "Enzo Bellini", "Sofia Romano", "Dante Romano"], sources: ["S-ROMANO-1992-OBIT"], summary: "The obituary ties together descendants and the Bellini sibling link." }
+    ]
+  }
+};
+
+function getDemoFamily(packetId) {
+  return demoFamilies[packetId] || demoFamilies["whitfield-hart-demo"];
+}
+
 function json(res, status, body) {
   res.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
   res.end(JSON.stringify(body, null, 2));
@@ -353,13 +519,14 @@ async function writeRunFile(runDir, relativePath, content) {
 }
 
 async function createFamilyVaultRun(options = {}) {
+  const rawText = typeof options.rawText === "string" ? options.rawText.trim().slice(0, 6000) : "";
   const runId = `run-${new Date().toISOString().replace(/[:.]/g, "-")}-${randomUUID().slice(0, 8)}`;
   const runDir = join(RUN_ROOT, runId);
   const vaultRoot = "output/family-ties-vault";
   const log = [
     "Created fresh sandbox workspace",
     "Materialized manifest with demo-safe input packet",
-    "Mounted source packet under input/source-packet.json",
+    rawText ? "Mounted source packet and raw notes under input/" : "Mounted source packet under input/source-packet.json",
     "Wrote task contract under instructions/task.md",
     "Extracted people, sources, places, events, and relationships",
     "Generated Obsidian-compatible Markdown vault",
@@ -373,6 +540,7 @@ async function createFamilyVaultRun(options = {}) {
     note: "This dependency-light demo mirrors the Agents SDK sandbox contract: fresh workspace, relative paths, scoped input, output inspection, no secrets.",
     entries: {
       "input/source-packet.json": "Synthetic family-history source packet",
+      ...(rawText ? { "input/raw-notes.txt": "Optional demo-safe raw notes pasted in the app" } : {}),
       "instructions/task.md": "Agent task contract",
       "output/family-ties-vault/": "Generated Obsidian vault",
       "output/tree/family-tree.svg": "Visual preview artifact"
@@ -386,22 +554,28 @@ async function createFamilyVaultRun(options = {}) {
     ]
   };
 
-  const task = `# Family Ties task\n\nBuild an Obsidian-compatible family-history vault from input/source-packet.json.\n\nRules:\n\n- Use only demo-safe source data in the workspace.\n- Write one Markdown note per person, source, place, and event.\n- Use YAML frontmatter and Obsidian wikilinks.\n- Preserve citations back to Sources notes.\n- Mark low-confidence relationships as Needs Review.\n- Export graph.json and a visual family tree.\n`;
+  const task = `# Family Ties task\n\nBuild an Obsidian-compatible family-history vault from input/source-packet.json${rawText ? " and input/raw-notes.txt" : ""}.\n\nRules:\n\n- Use only demo-safe source data in the workspace.\n- Write one Markdown note per person, source, place, and event.\n- Use YAML frontmatter and Obsidian wikilinks.\n- Preserve citations back to Sources notes.\n- Mark low-confidence relationships as Needs Review.\n- Export graph.json and a visual family tree.\n${rawText ? "- Preserve pasted raw notes as a source note and queue them for structured extraction.\n" : ""}`;
 
   await mkdir(runDir, { recursive: true });
   await writeRunFile(runDir, "manifest.json", JSON.stringify(manifest, null, 2));
   await writeRunFile(runDir, "input/source-packet.json", JSON.stringify(sourcePacket, null, 2));
+  if (rawText) {
+    await writeRunFile(runDir, "input/raw-notes.txt", rawText);
+  }
   await writeRunFile(runDir, "instructions/task.md", task);
 
   await writeRunFile(runDir, `${vaultRoot}/index.md`, `---\ntype: index\nproject: "Family Ties"\n---\n\n# Family Ties Vault\n\nThis Obsidian-compatible vault was generated from a synthetic source packet inside a sandbox-style workspace.\n\n## Start Here\n\n- [[People/Ada Hart Whitfield|Ada Hart Whitfield]]\n- [[People/Samuel Whitfield|Samuel Whitfield]]\n- [[family-tree|Family Tree]]\n- [[research-log|Research Log]]\n\n## Review Queue\n\n- [[People/Jonah Whitfield|Jonah Whitfield]] needs more evidence.\n- [[People/Ruth Bell|Ruth Bell]] needs more evidence.\n`);
   await writeRunFile(runDir, `${vaultRoot}/family-tree.md`, `# Family Tree\n\n${mermaidTree()}\n\n## Legend\n\n- Solid labeled edges indicate parent relationships.\n- Dashed edges indicate spouse relationships.\n- Low-confidence people remain linked but marked in their pages.\n`);
-  await writeRunFile(runDir, `${vaultRoot}/research-log.md`, `# Research Log\n\n${log.map((line) => `- ${line}`).join("\n")}\n\n## Future Questions\n\n- Find independent records for Jonah Whitfield and Ruth Bell.\n- Confirm whether Martha Whitfield Reed's married surname appears in a marriage record.\n- Add a Q&A layer by indexing this vault from a separate retrieval app.\n`);
+  await writeRunFile(runDir, `${vaultRoot}/research-log.md`, `# Research Log\n\n${log.map((line) => `- ${line}`).join("\n")}\n\n## Future Questions\n\n- Find independent records for Jonah Whitfield and Ruth Bell.\n- Confirm whether Martha Whitfield Reed's married surname appears in a marriage record.\n${rawText ? "- Extract structured people, places, dates, and relationships from [[Sources/Pasted Raw Notes|Pasted Raw Notes]].\n" : ""}- Add a Q&A layer by indexing this vault from a separate retrieval app.\n`);
 
   for (const person of people) {
     await writeRunFile(runDir, `${vaultRoot}/People/${person.name}.md`, personMarkdown(person));
   }
   for (const source of sourcePacket.sources) {
     await writeRunFile(runDir, `${vaultRoot}/Sources/${sourceFileName(source)}.md`, sourceMarkdown(source));
+  }
+  if (rawText) {
+    await writeRunFile(runDir, `${vaultRoot}/Sources/Pasted Raw Notes.md`, `---\ntype: source\nsource_id: "S-RAW-NOTES"\nsource_type: "pasted-text"\nstatus: "queued-for-extraction"\n---\n\n# Pasted Raw Notes\n\nThese notes were pasted into the app and mounted into the sandbox-style workspace as \`input/raw-notes.txt\`.\n\n## Raw Text\n\n${rawText}\n\n## Review Task\n\n- Extract people, dates, places, and relationships before merging these notes into person pages.\n- Keep any uncertain relationships in the review queue.\n`);
   }
   for (const place of places) {
     await writeRunFile(runDir, `${vaultRoot}/Places/${place.name}.md`, placeMarkdown(place));
@@ -444,15 +618,16 @@ async function createFamilyVaultRun(options = {}) {
       `${vaultRoot}/graph.json`,
       "output/tree/family-tree.svg",
       "audit-log.json",
+      ...(rawText ? ["input/raw-notes.txt", `${vaultRoot}/Sources/Pasted Raw Notes.md`] : []),
       ...people.map((person) => `${vaultRoot}/People/${person.name}.md`),
       ...sourcePacket.sources.map((source) => `${vaultRoot}/Sources/${sourceFileName(source)}.md`)
     ],
     reviewQueue: people.filter((person) => person.confidence === "low").map((person) => person.name),
     stats: {
       people: people.length,
-      sources: sourcePacket.sources.length,
+      sources: sourcePacket.sources.length + (rawText ? 1 : 0),
       relationships: relationships.length,
-      vaultFiles: 3 + people.length + sourcePacket.sources.length + places.length + events.length + 1
+      vaultFiles: 3 + people.length + sourcePacket.sources.length + (rawText ? 1 : 0) + places.length + events.length + 1
     },
     options
   };
