@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Family Ties</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Sandbox Agents demo</p>
+          <h1>Family Ties</h1>
+          <p class="dek">Turn a demo-safe source packet into an Obsidian-ready family knowledge vault.</p>
+        </div>
+        <div class="status-stack">
+          <span id="setupStatus">Checking setup...</span>
+          <span id="runStatus">Idle</span>
+        </div>
+      </header>
+
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Concrete outcome</p>
+          <h2>A sandboxed research workspace that exports linked Markdown, citations, review questions, and a visual tree.</h2>
+        </div>
+        <div class="hero-actions">
+          <button id="runDemo" class="primary">Run sandbox demo</button>
+          <button id="resetDemo">Reset view</button>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <aside class="panel source-panel">
+          <div class="panel-heading">
+            <h2>Source packet</h2>
+            <span>demo-safe</span>
+          </div>
+          <div id="sources" class="source-list"></div>
+        </aside>
+
+        <section class="panel run-panel">
+          <div class="panel-heading">
+            <h2>Sandbox run</h2>
+            <span id="runId">no run yet</span>
+          </div>
+          <ol id="runLog" class="run-log"></ol>
+        </section>
+
+        <section class="panel artifact-panel">
+          <div class="panel-heading">
+            <h2>Generated artifacts</h2>
+            <span id="artifactStats">0 files</span>
+          </div>
+          <div id="artifactGrid" class="artifact-grid"></div>
+        </section>
+      </section>
+
+      <section class="preview-row">
+        <section class="panel tree-panel">
+          <div class="panel-heading">
+            <h2>Family tree preview</h2>
+            <span>SVG export</span>
+          </div>
+          <div id="treePreview" class="tree-preview">
+            <p>Run the demo to render the visual tree.</p>
+          </div>
+        </section>
+
+        <section class="panel file-panel">
+          <div class="panel-heading">
+            <h2>Obsidian note preview</h2>
+            <select id="filePicker" aria-label="Select generated file"></select>
+          </div>
+          <pre id="filePreview">Generated Markdown will appear here.</pre>
+        </section>
+      </section>
+
+      <section class="best-practices">
+        <div>
+          <p class="eyebrow">Best-practice contract</p>
+          <h2>Harness outside, file work inside the sandbox.</h2>
+        </div>
+        <ul>
+          <li>Fresh workspace manifest with only relative paths.</li>
+          <li>Synthetic input packet and no credentials in prompts or artifacts.</li>
+          <li>Generated files stay inspectable before export.</li>
+          <li>Low-confidence relationships become review tasks, not false certainty.</li>
+          <li>The vault remains portable: Obsidian today, retrieval/Q&A app later.</li>
+        </ul>
+      </section>
+    </main>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
