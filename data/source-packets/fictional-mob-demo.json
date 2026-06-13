@@ -1,0 +1,36 @@
+{
+  "title": "Romano Family Fictional Noir Packet",
+  "privacy": "Synthetic fictional records. No real people, real families, or allegations.",
+  "sources": [
+    {
+      "id": "S-ROMANO-1952-MARRIAGE",
+      "title": "City Hall Marriage Index: Romano and Bellini, 1952",
+      "type": "civil-record",
+      "text": "Vittorio Romano married Rosa Bellini in 1952. Witnesses included Rosa's brother Enzo Bellini and cousin Matteo Bellini."
+    },
+    {
+      "id": "S-ROMANO-1968-LEDGER",
+      "title": "Warehouse Ledger Fragment, 1968",
+      "type": "business-record",
+      "text": "Romano Imports payroll lists Vittorio, Rosa, sons Marco and Nico, and bookkeeper Lucia Romano. A side note references nephew Carlo Bellini."
+    },
+    {
+      "id": "S-ROMANO-1974-ARTICLE",
+      "title": "Harbor Gazette Article, 1974",
+      "type": "newspaper",
+      "text": "The Romano family gathered at St. Brigid's for the wedding of Marco Romano and Elena Greco. Younger brother Nico was named best man."
+    },
+    {
+      "id": "S-ROMANO-1981-COURT",
+      "title": "Fictional Court Exhibit: People v. Romano Imports, 1981",
+      "type": "court-record",
+      "text": "Exhibit identifies Vittorio Romano as company founder, Marco as operations manager, Nico as dock supervisor, and Lucia as accounts manager. Allegations are fictional and unresolved."
+    },
+    {
+      "id": "S-ROMANO-1992-OBIT",
+      "title": "Obituary: Rosa Bellini Romano, 1992",
+      "type": "obituary",
+      "text": "Rosa Bellini Romano was survived by sons Marco and Nico Romano, daughter Lucia Romano, brother Enzo Bellini, and grandchildren Sofia and Dante Romano."
+    }
+  ]
+}

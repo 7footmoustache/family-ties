@@ -1,0 +1,42 @@
+{
+  "title": "House of Windsor Public-History Demo Packet",
+  "privacy": "Public figures summarized from demo-safe public-history extracts.",
+  "sources": [
+    {
+      "id": "S-WINDSOR-1936-ACCESSION",
+      "title": "Royal Almanac Extract: George VI Accession",
+      "type": "reference",
+      "text": "George VI, second son of George V and Queen Mary, became king in 1936. His consort was Elizabeth Bowes-Lyon, later Queen Elizabeth The Queen Mother."
+    },
+    {
+      "id": "S-WINDSOR-1947-MARRIAGE",
+      "title": "Marriage Notice: Elizabeth and Philip, 1947",
+      "type": "newspaper",
+      "text": "Princess Elizabeth married Philip Mountbatten at Westminster Abbey in 1947. The notice identifies Elizabeth as daughter of George VI and Elizabeth Bowes-Lyon."
+    },
+    {
+      "id": "S-WINDSOR-1948-BIRTH",
+      "title": "Birth Bulletin: Prince Charles, 1948",
+      "type": "court-circular",
+      "text": "Prince Charles was born at Buckingham Palace in 1948, the first child of Princess Elizabeth and Prince Philip."
+    },
+    {
+      "id": "S-WALES-1982-BIRTH",
+      "title": "Birth Bulletin: Prince William, 1982",
+      "type": "court-circular",
+      "text": "Prince William was born in 1982, elder son of Charles, Prince of Wales, and Diana, Princess of Wales."
+    },
+    {
+      "id": "S-WALES-2011-MARRIAGE",
+      "title": "Marriage Notice: William and Catherine, 2011",
+      "type": "newspaper",
+      "text": "Prince William married Catherine Middleton in 2011. The couple later became Prince and Princess of Wales."
+    },
+    {
+      "id": "S-WALES-CHILDREN",
+      "title": "Royal Household Family Summary: Wales Children",
+      "type": "official-summary",
+      "text": "The Prince and Princess of Wales have three children: Prince George, Princess Charlotte, and Prince Louis."
+    }
+  ]
+}

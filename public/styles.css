@@ -23,7 +23,9 @@ body {
 }
 
 button,
-select {
+select,
+input,
+textarea {
   min-height: 40px;
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -178,15 +180,18 @@ h2 {
 
 .source-list,
 .artifact-grid,
-.packet-picker {
+.packet-picker,
+.packet-builder {
   padding: 12px;
 }
 
-.packet-picker {
+.packet-picker,
+.packet-builder {
   border-bottom: 1px solid var(--line);
 }
 
-.packet-picker label {
+.packet-picker label,
+.packet-builder label {
   display: block;
   margin-bottom: 8px;
   font-size: 13px;
@@ -197,11 +202,53 @@ h2 {
   width: 100%;
 }
 
-.packet-picker p {
+.packet-picker p,
+.packet-builder p {
   margin: 8px 0 0;
   color: var(--muted);
   font-size: 13px;
   line-height: 1.35;
+}
+
+.builder-heading,
+.custom-source-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: start;
+  margin-bottom: 10px;
+}
+
+.packet-builder input,
+.packet-builder select,
+.packet-builder textarea {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.packet-builder textarea {
+  min-height: 92px;
+  resize: vertical;
+  line-height: 1.4;
+  padding-top: 9px;
+}
+
+.custom-source {
+  border-top: 1px solid #edf0f2;
+  padding-top: 10px;
+  margin-top: 10px;
+}
+
+.remove-source {
+  min-height: 30px;
+  padding: 0 8px;
+  color: var(--rose);
+}
+
+.empty-state {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
 }
 
 .source-card {

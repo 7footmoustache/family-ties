@@ -29,6 +29,28 @@ audit-log.json
 Requirements:
 
 - Node.js 20 or newer
+- An OpenAI API key
+- The Agents SDK dependency installed with `npm install`
+
+Environment variables:
+
+- `OPENAI_API_KEY`: required
+- `OPENAI_MODEL`: optional, defaults to `gpt-5.5`
+- `PORT`: optional, defaults to `3000`
+
+You can put these in a local `.env` file:
+
+```bash
+cp .env.example .env
+```
+
+Then set `OPENAI_API_KEY` in `.env`. The real `.env` file is ignored by Git.
+
+Install:
+
+```bash
+npm install
+```
 
 Run:
 
@@ -42,11 +64,11 @@ Open:
 http://localhost:3000
 ```
 
-No API key is required for the stable demo path. The local runner creates the same workspace contract and artifacts every time, which keeps the take-home easy to review and record.
+There is no mock or local fallback. The demo runs a real Agents SDK `SandboxAgent`; missing SDK dependencies or a missing API key will appear as setup errors in the app.
 
-## Optional Agents SDK path
+## Agents SDK Path
 
-`agents/family-ties-sandbox-agent.ts` shows how this demo maps to the real Agents SDK `SandboxAgent` flow:
+`agents/family-ties-agent.mjs` runs the real Agents SDK `SandboxAgent` flow:
 
 1. Build a `Manifest` with relative workspace paths.
 2. Create a `SandboxAgent` with file/shell capabilities.
@@ -54,15 +76,26 @@ No API key is required for the stable demo path. The local runner creates the sa
 4. Run the agent with per-run sandbox configuration.
 5. Inspect and export generated artifacts.
 
-That file is included as integration reference because the take-home prototype is optimized for a reliable 90-second recording. A production version would replace the deterministic local generator in `server.js` with the Agents SDK run while keeping the same UI and output contract.
+The web server normalizes the selected or custom source packet, starts the sandbox agent, and copies the files written in the sandbox workspace into `.family-ties-runs/<run-id>/` for preview.
+
+Curated demo inputs live outside the server:
+
+```text
+data/source-packets/
+  manifest.json
+  whitfield-hart-demo.json
+  windsor-lineage-demo.json
+  fictional-mob-demo.json
+```
 
 ## Demo flow
 
 1. Click **Run sandbox demo**.
-2. The app creates a fresh workspace and materializes a demo-safe source packet.
-3. The run generates an Obsidian vault with wikilinks and YAML frontmatter.
-4. The UI previews the visual tree and a generated Markdown note.
-5. The review queue flags low-confidence people instead of pretending the evidence is certain.
+2. Use a curated packet, or switch to **Use custom** and create a demo-safe source packet from structured records.
+3. The app creates a fresh workspace and materializes the normalized packet as `input/source-packet.json`.
+4. The run generates an Obsidian vault with wikilinks and YAML frontmatter.
+5. The UI previews the visual tree and a generated Markdown note.
+6. The review queue flags low-confidence people instead of pretending the evidence is certain.
 
 ## Obsidian output
 
@@ -114,10 +147,11 @@ The vault is intentionally portable. A separate app could later index the Markdo
 
 For this assignment, Q&A is documented as an extension rather than built into the core demo, keeping the scope focused and stable.
 
-## What is mocked or simplified
+## What is simplified
 
-- The default runner is deterministic and local so reviewers can run the demo without credentials.
-- The included source packet is synthetic and demo-safe.
+- The app requires real Agents SDK execution; no mock fallback is included.
+- The included source packets are synthetic/demo-safe.
+- The custom Source Packet Builder normalizes user-entered records into `input/source-packet.json` before the sandbox run. The SandboxAgent extracts people and relationships from that scoped file.
 - Web research is represented as source notes in the packet; a production version would add a controlled, allowlisted research tool.
 - The real Agents SDK adapter is included as reference but not required for the local demo path.
 - Generated files are not zipped by the UI, but they are written to `.family-ties-runs/<run-id>/output/family-ties-vault/`.

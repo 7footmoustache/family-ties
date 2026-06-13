@@ -26,7 +26,7 @@
           <h2>A sandboxed research workspace that exports linked Markdown, citations, review questions, and a visual tree.</h2>
         </div>
         <div class="hero-actions">
-          <button id="runDemo" class="primary">Run sandbox demo</button>
+          <button id="runDemo" class="primary">Run SandboxAgent</button>
           <button id="resetDemo">Reset view</button>
         </div>
       </section>
@@ -41,6 +41,18 @@
             <label for="familyPicker">Demo family</label>
             <select id="familyPicker" aria-label="Choose demo family"></select>
             <p id="familyDescription">Choose a demo-safe source packet.</p>
+          </div>
+          <div class="packet-builder">
+            <div class="builder-heading">
+              <div>
+                <label for="customTitle">Source Packet Builder</label>
+                <p>Normalize public, fictional, or demo-safe records before the sandbox run.</p>
+              </div>
+              <button id="useCustomPacket" type="button">Use custom</button>
+            </div>
+            <input id="customTitle" maxlength="120" value="My Demo Source Packet" aria-label="Custom packet title">
+            <div id="customSources" class="custom-sources"></div>
+            <button id="addSource" type="button">Add source</button>
           </div>
           <div id="sources" class="source-list"></div>
         </aside>

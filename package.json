@@ -13,6 +13,9 @@
       "url": "https://openai.com/codex"
     }
   ],
+  "dependencies": {
+    "@openai/agents": "latest"
+  },
   "scripts": {
     "start": "node server.js",
     "check": "node --check server.js",

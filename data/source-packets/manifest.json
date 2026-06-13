@@ -1,0 +1,26 @@
+[
+  {
+    "id": "whitfield-hart-demo",
+    "label": "Whitfield-Hart",
+    "shortLabel": "Mill town family",
+    "description": "Synthetic family-history packet with census, marriage, clipping, and obituary evidence.",
+    "privacy": "Synthetic records created for a demo. No real family data.",
+    "sourcePacketFile": "whitfield-hart-demo.json"
+  },
+  {
+    "id": "windsor-lineage-demo",
+    "label": "British Royal Family",
+    "shortLabel": "Windsor lineage",
+    "description": "Public-history style packet that shows a deeper, multi-generation royal line.",
+    "privacy": "Public figures summarized from demo-safe public-history extracts.",
+    "sourcePacketFile": "windsor-lineage-demo.json"
+  },
+  {
+    "id": "fictional-mob-demo",
+    "label": "Fictional Mob Family",
+    "shortLabel": "Noir crime family",
+    "description": "A fully synthetic organized-crime family packet for testing aliases, uncertainty, and messy relationships.",
+    "privacy": "Synthetic fictional records. No real people, real families, or allegations.",
+    "sourcePacketFile": "fictional-mob-demo.json"
+  }
+]

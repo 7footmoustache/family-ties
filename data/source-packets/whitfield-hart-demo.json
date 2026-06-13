@@ -1,0 +1,36 @@
+{
+  "title": "Whitfield-Hart Demo Source Packet",
+  "privacy": "Synthetic records created for a demo. No real family data.",
+  "sources": [
+    {
+      "id": "S-1900-CENSUS",
+      "title": "1900 Census Extract: Lowell, Massachusetts",
+      "type": "census",
+      "text": "Household: Samuel Whitfield, age 32, machinist; Ada Whitfield, age 28; children Martha age 6 and Thomas age 3. Address: Appleton Street, Lowell, Massachusetts. Ada reports both parents born in Vermont."
+    },
+    {
+      "id": "S-1893-MARRIAGE",
+      "title": "Marriage Register: Middlesex County, 1893",
+      "type": "civil-record",
+      "text": "Samuel Whitfield, son of Jonah Whitfield and Ruth Bell, married Ada Hart, daughter of Elias Hart and Nora Vale, on 14 Oct 1893 in Lowell, Massachusetts."
+    },
+    {
+      "id": "S-1912-CLIPPING",
+      "title": "Lowell Courier Clipping, 1912",
+      "type": "newspaper",
+      "text": "Mrs. Ada Whitfield visited her sister Clara Hart in Burlington after the spring textile strike. Samuel Whitfield continued work at the Merrimack machine shop."
+    },
+    {
+      "id": "S-1920-CENSUS",
+      "title": "1920 Census Extract: Burlington, Vermont",
+      "type": "census",
+      "text": "Clara Hart, age 45, schoolteacher, lives with widowed father Elias Hart, age 74. A nephew, Thomas Whitfield, age 23, is listed as a temporary resident."
+    },
+    {
+      "id": "S-1938-OBIT",
+      "title": "Obituary: Elias Hart, 1938",
+      "type": "obituary",
+      "text": "Elias Hart, 92, is survived by daughters Ada Whitfield of Lowell and Clara Hart of Burlington, and grandchildren Martha Reed and Thomas Whitfield. His wife Nora Vale Hart died in 1907."
+    }
+  ]
+}
