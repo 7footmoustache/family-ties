@@ -3,6 +3,16 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "contributors": [
+    {
+      "name": "Craig Dennis",
+      "email": "craigsdennis@gmail.com"
+    },
+    {
+      "name": "Codex",
+      "url": "https://openai.com/codex"
+    }
+  ],
   "scripts": {
     "start": "node server.js",
     "check": "node --check server.js",

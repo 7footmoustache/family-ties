@@ -133,3 +133,8 @@ For this assignment, Q&A is documented as an extension rather than built into th
 ## How Codex helped
 
 Codex helped shape the demo concept, check current Sandbox Agents guidance, pivot from an earlier Realtime sketch, implement the local sandbox-style artifact pipeline, and polish the README/video script. That build process is part of the story: the project teaches developers when sandbox agents are valuable because the output is a durable workspace, not a single response.
+
+## Contributors
+
+- Craig Dennis
+- Codex
