@@ -9,58 +9,45 @@
   <body>
     <main class="app">
       <header class="topbar">
-        <div>
-          <p class="eyebrow">Sandbox Agents demo</p>
+        <div class="brand">
           <h1>Family Ties</h1>
-          <p class="dek">Turn a demo-safe source packet into an Obsidian-ready family knowledge vault.</p>
+          <p>Sandboxed genealogy research to Obsidian vault.</p>
         </div>
-        <div class="status-stack">
-          <span id="setupStatus">Checking setup...</span>
-          <span id="runStatus">Idle</span>
+        <div class="topbar-actions">
+          <div class="status-stack">
+            <span id="setupStatus">Checking setup...</span>
+            <span id="runStatus">Idle</span>
+          </div>
+          <button id="resetDemo" type="button">Reset</button>
+          <button id="runDemo" class="primary" type="button">Run SandboxAgent</button>
         </div>
       </header>
 
-      <section class="hero">
-        <div>
-          <p class="eyebrow">Concrete outcome</p>
-          <h2>A sandboxed research workspace that exports linked Markdown, citations, review questions, and a visual tree.</h2>
-        </div>
-        <div class="hero-actions">
-          <button id="runDemo" class="primary">Run SandboxAgent</button>
-          <button id="resetDemo">Reset view</button>
-        </div>
-      </section>
-
-      <section class="workspace">
+      <section class="workspace" aria-label="Family Ties workbench">
         <aside class="panel source-panel">
           <div class="panel-heading">
             <h2>Source packet</h2>
             <span id="packetStats">demo-safe</span>
           </div>
           <div class="packet-picker">
-            <label for="familyPicker">Demo family</label>
+            <label for="familyPicker">Input</label>
             <select id="familyPicker" aria-label="Choose demo family"></select>
             <p id="familyDescription">Choose a demo-safe source packet.</p>
-          </div>
-          <div class="packet-builder">
-            <div class="builder-heading">
-              <div>
-                <label for="customTitle">Source Packet Builder</label>
-                <p>Normalize public, fictional, or demo-safe records before the sandbox run.</p>
-              </div>
-              <button id="useCustomPacket" type="button">Use custom</button>
+            <div class="packet-actions">
+              <button id="openPacketBuilder" type="button">Create packet</button>
+              <button id="useCuratedPacket" type="button" hidden>Use curated</button>
             </div>
-            <input id="customTitle" maxlength="120" value="My Demo Source Packet" aria-label="Custom packet title">
-            <div id="customSources" class="custom-sources"></div>
-            <button id="addSource" type="button">Add source</button>
           </div>
           <div id="sources" class="source-list"></div>
         </aside>
 
-        <section class="panel run-panel">
+        <section class="panel run-panel" aria-live="polite">
           <div class="panel-heading">
             <h2>Sandbox run</h2>
-            <span id="runId">no run yet</span>
+            <div class="heading-meta">
+              <span id="runTimer">0.0s</span>
+              <span id="runId">no run yet</span>
+            </div>
           </div>
           <ol id="runLog" class="run-log"></ol>
         </section>
@@ -72,42 +59,62 @@
           </div>
           <div id="artifactGrid" class="artifact-grid"></div>
         </section>
-      </section>
 
-      <section class="preview-row">
         <section class="panel tree-panel">
           <div class="panel-heading">
-            <h2>Family tree preview</h2>
+            <h2>Tree preview</h2>
             <span>SVG export</span>
           </div>
-          <div id="treePreview" class="tree-preview">
+          <div id="treePreview" class="tree-preview" role="button" tabindex="0" aria-label="Open tree preview">
             <p>Run the demo to render the visual tree.</p>
           </div>
         </section>
 
         <section class="panel file-panel">
           <div class="panel-heading">
-            <h2>Obsidian note preview</h2>
+            <h2>Note preview</h2>
             <select id="filePicker" aria-label="Select generated file"></select>
           </div>
           <pre id="filePreview">Generated Markdown will appear here.</pre>
         </section>
       </section>
-
-      <section class="best-practices">
-        <div>
-          <p class="eyebrow">Best-practice contract</p>
-          <h2>Harness outside, file work inside the sandbox.</h2>
-        </div>
-        <ul>
-          <li>Fresh workspace manifest with only relative paths.</li>
-          <li>Synthetic input packet and no credentials in prompts or artifacts.</li>
-          <li>Generated files stay inspectable before export.</li>
-          <li>Low-confidence relationships become review tasks, not false certainty.</li>
-          <li>The vault remains portable: Obsidian today, retrieval/Q&A app later.</li>
-        </ul>
-      </section>
     </main>
+
+    <div id="drawerOverlay" class="drawer-overlay" hidden></div>
+    <aside id="packetDrawer" class="packet-drawer" aria-label="Create source packet" aria-hidden="true">
+      <div class="drawer-heading">
+        <div>
+          <h2>Create source packet</h2>
+          <p>Demo-safe records become <code>input/source-packet.json</code> for the sandbox run.</p>
+        </div>
+        <button id="closePacketBuilder" class="icon-button" type="button" aria-label="Close source packet builder">x</button>
+      </div>
+
+      <label for="customTitle">Packet title</label>
+      <input id="customTitle" maxlength="120" value="My Demo Source Packet" aria-label="Custom packet title">
+
+      <div class="drawer-subhead">
+        <span>Sources</span>
+        <button id="addSource" type="button">Add source</button>
+      </div>
+      <div id="customSources" class="custom-sources"></div>
+
+      <div class="drawer-actions">
+        <button id="closePacketBuilderFooter" type="button">Cancel</button>
+        <button id="useCustomPacket" class="primary" type="button">Use this packet</button>
+      </div>
+    </aside>
+
+    <div id="treeModal" class="tree-modal" hidden>
+      <div id="treeModalBackdrop" class="tree-modal-backdrop"></div>
+      <section class="tree-modal-panel" role="dialog" aria-modal="true" aria-label="Family tree preview">
+        <div class="tree-modal-heading">
+          <h2>Family tree</h2>
+          <button id="closeTreeModal" class="icon-button" type="button" aria-label="Close family tree preview">x</button>
+        </div>
+        <div id="treeModalCanvas" class="tree-modal-canvas"></div>
+      </section>
+    </div>
 
     <script src="/app.js" type="module"></script>
   </body>

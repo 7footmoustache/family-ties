@@ -3,12 +3,14 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, extname, join, normalize } from "node:path";
 import { randomUUID } from "node:crypto";
+import { fileURLToPath } from "node:url";
 
+const APP_ROOT = dirname(fileURLToPath(import.meta.url));
 loadDotEnv();
 
 const PORT = Number(process.env.PORT || 3000);
-const ROOT = join(process.cwd(), "public");
-const RUN_ROOT = join(process.cwd(), ".family-ties-runs");
+const ROOT = join(APP_ROOT, "public");
+const RUN_ROOT = join(APP_ROOT, ".family-ties-runs");
 
 const mimeTypes = {
   ".html": "text/html; charset=utf-8",
@@ -20,7 +22,7 @@ const mimeTypes = {
 };
 
 function loadDotEnv() {
-  const envPath = join(process.cwd(), ".env");
+  const envPath = join(APP_ROOT, ".env");
   if (!existsSync(envPath)) return;
 
   const lines = readFileSync(envPath, "utf8").split(/\r?\n/);
@@ -41,14 +43,18 @@ function loadDotEnv() {
   }
 }
 
-const PACKET_DIR = join(process.cwd(), "data", "source-packets");
-const packetManifest = JSON.parse(readFileSync(join(PACKET_DIR, "manifest.json"), "utf8"));
+const PACKET_DIR = join(APP_ROOT, "data", "source-packets");
+
+function loadPacketManifest() {
+  return JSON.parse(readFileSync(join(PACKET_DIR, "manifest.json"), "utf8"));
+}
 
 function loadSourcePacket(fileName) {
   return JSON.parse(readFileSync(join(PACKET_DIR, fileName), "utf8"));
 }
 
 function getDemoFamily(packetId) {
+  const packetManifest = loadPacketManifest();
   const packet = packetManifest.find((item) => item.id === packetId) || packetManifest[0];
   return {
     ...packet,
@@ -105,6 +111,254 @@ function parseArtifactJson(content) {
   return JSON.parse(String(content).replace(/^\uFEFF/, ""));
 }
 
+function escapeSvg(value) {
+  return String(value).replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    "\"": "&quot;",
+    "'": "&apos;"
+  }[char]));
+}
+
+function wrapSvgText(text, maxChars = 18) {
+  const words = String(text).split(/\s+/).filter(Boolean);
+  const lines = [];
+  let current = "";
+
+  for (const word of words) {
+    const next = current ? `${current} ${word}` : word;
+    if (next.length > maxChars && current) {
+      lines.push(current);
+      current = word;
+    } else {
+      current = next;
+    }
+  }
+  if (current) lines.push(current);
+  return lines.slice(0, 3);
+}
+
+function renderGraphTreeSvg(graph = {}) {
+  const ids = new Set((graph.nodes || []).map((node) => node.id).filter(Boolean));
+  const edges = (graph.edges || [])
+    .map((edge) => ({
+      ...edge,
+      from: edge.from || edge.source,
+      to: edge.to || edge.target
+    }))
+    .filter((edge) => edge.from && edge.to);
+  for (const edge of edges) {
+    ids.add(edge.from);
+    ids.add(edge.to);
+  }
+  if (!ids.size) {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360"><rect width="720" height="360" fill="#fbfcfd"/><text x="360" y="180" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif" font-size="16" fill="#667481">No graph data available</text></svg>`;
+  }
+
+  const people = [...ids].sort((a, b) => a.localeCompare(b));
+  const parentEdges = edges.filter((edge) => ["parent", "parent-child"].includes(edge.type));
+  const childParents = new Map();
+  for (const edge of parentEdges) {
+    childParents.set(edge.to, [...(childParents.get(edge.to) || []), edge.from]);
+  }
+
+  const spousePairs = [];
+  const spouseKeys = new Set();
+  const addPair = (a, b) => {
+    if (!a || !b || a === b) return;
+    const pair = [a, b].sort();
+    const key = pair.join("::");
+    if (!spouseKeys.has(key)) {
+      spouseKeys.add(key);
+      spousePairs.push(pair);
+    }
+  };
+
+  for (const edge of edges.filter((item) => item.type === "spouse")) {
+    addPair(edge.from, edge.to);
+  }
+  for (const parents of childParents.values()) {
+    const uniqueParents = [...new Set(parents)].sort();
+    if (uniqueParents.length === 2) addPair(uniqueParents[0], uniqueParents[1]);
+  }
+
+  const generation = Object.fromEntries(people.map((person) => [person, 0]));
+  for (let i = 0; i < people.length; i += 1) {
+    for (const edge of parentEdges) {
+      generation[edge.to] = Math.max(generation[edge.to] || 0, (generation[edge.from] || 0) + 1);
+    }
+  }
+  for (const [a, b] of spousePairs) {
+    const shared = Math.max(generation[a] || 0, generation[b] || 0);
+    generation[a] = shared;
+    generation[b] = shared;
+  }
+
+  const usedInUnit = new Set();
+  const units = [];
+  for (const [a, b] of spousePairs) {
+    if (usedInUnit.has(a) || usedInUnit.has(b)) continue;
+    usedInUnit.add(a);
+    usedInUnit.add(b);
+    units.push({ people: [a, b], generation: Math.max(generation[a] || 0, generation[b] || 0) });
+  }
+  for (const person of people) {
+    if (!usedInUnit.has(person)) units.push({ people: [person], generation: generation[person] || 0 });
+  }
+
+  const byGeneration = new Map();
+  for (const unit of units) {
+    byGeneration.set(unit.generation, [...(byGeneration.get(unit.generation) || []), unit]);
+  }
+
+  const levels = [...byGeneration.keys()].sort((a, b) => a - b);
+  const card = { width: 146, height: 60 };
+  const spouseGap = 18;
+  const gapX = 54;
+  const gapY = 108;
+  const pad = 48;
+  const unitWidth = (unit) => unit.people.length * card.width + (unit.people.length - 1) * spouseGap;
+  const maxRowWidth = Math.max(...levels.map((level) => {
+    const row = byGeneration.get(level);
+    return row.reduce((sum, unit) => sum + unitWidth(unit), 0) + Math.max(0, row.length - 1) * gapX;
+  }));
+  const width = Math.max(760, pad * 2 + maxRowWidth);
+  const height = Math.max(360, pad * 2 + levels.length * card.height + (levels.length - 1) * gapY);
+  const positions = {};
+
+  for (const level of levels) {
+    const row = byGeneration.get(level).sort((a, b) => a.people.join(" ").localeCompare(b.people.join(" ")));
+    const rowWidth = row.reduce((sum, unit) => sum + unitWidth(unit), 0) + Math.max(0, row.length - 1) * gapX;
+    let cursor = (width - rowWidth) / 2;
+    const y = pad + levels.indexOf(level) * (card.height + gapY);
+    for (const unit of row) {
+      unit.people.forEach((person, index) => {
+        positions[person] = { x: cursor + index * (card.width + spouseGap), y };
+      });
+      cursor += unitWidth(unit) + gapX;
+    }
+  }
+
+  const spouseLines = spousePairs.map(([a, b]) => {
+    if (!positions[a] || !positions[b]) return "";
+    const from = positions[a].x < positions[b].x ? positions[a] : positions[b];
+    const to = from === positions[a] ? positions[b] : positions[a];
+    const y = from.y + card.height / 2;
+    return `<path d="M ${from.x + card.width} ${y} L ${to.x} ${y}" stroke="#9aa8b3" stroke-width="2" stroke-dasharray="5 4" fill="none"/>`;
+  }).join("");
+
+  const childLines = [...childParents.entries()].map(([child, parents]) => {
+    const to = positions[child];
+    const placedParents = [...new Set(parents)].map((parent) => positions[parent]).filter(Boolean);
+    if (!to || !placedParents.length) return "";
+    const x1 = placedParents.reduce((sum, parent) => sum + parent.x + card.width / 2, 0) / placedParents.length;
+    const y1 = Math.max(...placedParents.map((parent) => parent.y + card.height));
+    const x2 = to.x + card.width / 2;
+    const y2 = to.y;
+    const midY = y1 + Math.max(26, (y2 - y1) / 2);
+    return `<path d="M ${x1} ${y1} L ${x1} ${midY} L ${x2} ${midY} L ${x2} ${y2}" stroke="#6c7a86" stroke-width="2" fill="none"/>`;
+  }).join("");
+
+  const cards = people.map((person) => {
+    const { x, y } = positions[person];
+    const lines = wrapSvgText(person);
+    const text = lines.map((line, index) => (
+      `<tspan x="${x + card.width / 2}" dy="${index === 0 ? 0 : 15}">${escapeSvg(line)}</tspan>`
+    )).join("");
+    return `<g><rect x="${x}" y="${y}" width="${card.width}" height="${card.height}" rx="8" fill="#ffffff" stroke="#b9c8d3" stroke-width="1.5"/><circle cx="${x + 18}" cy="${y + 18}" r="5" fill="#1f6f5d"/><text x="${x + card.width / 2}" y="${y + 25}" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif" font-size="12.5" font-weight="700" fill="#14212b">${text}</text></g>`;
+  }).join("");
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Family tree generated from graph data"><rect width="${width}" height="${height}" fill="#fbfcfd"/>${childLines}${spouseLines}${cards}</svg>`;
+}
+
+function upsertArtifact(files, path, content) {
+  const existing = files.find((artifact) => artifact.path === path);
+  if (existing) {
+    existing.content = content;
+  } else {
+    files.push({ path, content });
+  }
+}
+
+function listVaultFiles(files, folder) {
+  return files
+    .map((artifact) => artifact.path)
+    .filter((path) => path.startsWith(`output/family-ties-vault/${folder}/`) && path.endsWith(".md"))
+    .map((path) => path.replace(`output/family-ties-vault/${folder}/`, "").replace(/\.md$/, ""))
+    .sort((a, b) => a.localeCompare(b));
+}
+
+function renderVaultIndex({ family, graph, files, reviewQueue }) {
+  const people = listVaultFiles(files, "People");
+  const sources = listVaultFiles(files, "Sources");
+  const places = listVaultFiles(files, "Places");
+  const events = listVaultFiles(files, "Events");
+  const graphPeople = (graph.nodes || []).map((node) => node.id).filter(Boolean).sort((a, b) => a.localeCompare(b));
+  const personList = people.length ? people : graphPeople;
+  const linkList = (items, folder) => items.length
+    ? items.map((item) => `- [[${folder}/${item}|${item}]]`).join("\n")
+    : "- None generated.";
+
+  return `---
+type: vault-index
+packet: "${family.label}"
+generated_by: "Family Ties"
+---
+
+# ${family.label} Family Ties Vault
+
+This Obsidian-compatible vault was generated from \`input/source-packet.json\` in a sandboxed agent workspace.
+
+## People
+
+${linkList(personList, "People")}
+
+## Sources
+
+${linkList(sources, "Sources")}
+
+## Places
+
+${linkList(places, "Places")}
+
+## Events
+
+${linkList(events, "Events")}
+
+## Review Queue
+
+${reviewQueue.length ? reviewQueue.map((item) => `- ${item}`).join("\n") : "- No review items reported."}
+
+## Data Files
+
+- [[family-tree]]
+- [[research-log]]
+- \`graph.json\`
+`;
+}
+
+function renderFamilyTreeNote({ family, graph }) {
+  return `---
+type: family-tree
+packet: "${family.label}"
+---
+
+# ${family.label} Family Tree
+
+The visual SVG is exported at:
+
+\`\`\`text
+output/tree/family-tree.svg
+\`\`\`
+
+Graph summary:
+
+- People: ${(graph.nodes || []).length}
+- Relationships: ${(graph.edges || []).length}
+`;
+}
+
 async function hasAgentsSdk() {
   try {
     await import("@openai/agents");
@@ -146,7 +400,7 @@ async function createFamilyVaultRun(options = {}) {
     packetLabel: family.label
   });
 
-  const files = Array.isArray(agentResult.files) ? agentResult.files : [];
+  const files = Array.isArray(agentResult.files) ? [...agentResult.files] : [];
   if (!files.length) {
     throw new Error("SandboxAgent returned no artifact files.");
   }
@@ -157,9 +411,66 @@ async function createFamilyVaultRun(options = {}) {
   }
 
   const graphFile = files.find((artifact) => artifact.path === "output/family-ties-vault/graph.json");
-  const graph = graphFile ? parseArtifactJson(graphFile.content) : { nodes: [], edges: [], sources: [] };
+  if (!graphFile) {
+    await writeRunFile(runDir, "debug-generation-failure.json", JSON.stringify({
+      error: "SandboxAgent did not generate output/family-ties-vault/graph.json.",
+      files: files.map((artifact) => artifact.path).sort(),
+      log: agentResult.log || [],
+      finalStats: agentResult.stats || null
+    }, null, 2));
+    throw new Error("SandboxAgent did not generate output/family-ties-vault/graph.json.");
+  }
+
+  const graph = parseArtifactJson(graphFile.content);
+  const generatedPeople = listVaultFiles(files, "People");
+  const graphPeople = Array.isArray(graph.nodes) ? graph.nodes.filter((node) => node?.id).length : 0;
+  const graphRelationships = Array.isArray(graph.edges) ? graph.edges.length : 0;
+
+  if (!generatedPeople.length || !graphPeople || !graphRelationships) {
+    await writeRunFile(runDir, "debug-generation-failure.json", JSON.stringify({
+      error: "SandboxAgent under-generated artifacts: expected person notes plus a non-empty graph.json.",
+      files: files.map((artifact) => artifact.path).sort(),
+      peopleFiles: generatedPeople,
+      graphPeople,
+      graphRelationships,
+      log: agentResult.log || [],
+      finalStats: agentResult.stats || null
+    }, null, 2));
+    throw new Error(
+      "SandboxAgent under-generated artifacts: expected person notes plus a non-empty graph.json."
+    );
+  }
+
   const log = Array.isArray(agentResult.log) ? agentResult.log : ["SandboxAgent completed the run."];
   const reviewQueue = Array.isArray(agentResult.reviewQueue) ? agentResult.reviewQueue : [];
+  const repairedArtifacts = [];
+
+  const renderedTree = renderGraphTreeSvg(graph);
+  upsertArtifact(files, "output/tree/family-tree.svg", renderedTree);
+  if (!files.some((artifact) => artifact.path === "output/family-ties-vault/family-tree.md")) {
+    repairedArtifacts.push("output/family-ties-vault/family-tree.md");
+  }
+  upsertArtifact(files, "output/family-ties-vault/family-tree.md", renderFamilyTreeNote({ family, graph }));
+
+  if (!files.some((artifact) => artifact.path === "output/family-ties-vault/index.md")) {
+    repairedArtifacts.push("output/family-ties-vault/index.md");
+    upsertArtifact(files, "output/family-ties-vault/index.md", renderVaultIndex({ family, graph, files, reviewQueue }));
+  }
+
+  if (!files.some((artifact) => artifact.path === "audit-log.json")) {
+    repairedArtifacts.push("audit-log.json");
+    upsertArtifact(files, "audit-log.json", JSON.stringify({
+      run: "completed",
+      repairedArtifacts,
+      note: "Family Ties harness ensured stable demo artifacts after SandboxAgent file generation."
+    }, null, 2));
+  }
+
+  for (const artifact of files) {
+    if (!artifact?.path || typeof artifact.content !== "string") continue;
+    await writeRunFile(runDir, artifact.path, artifact.content);
+  }
+
   const stats = agentResult.stats || {
     people: graph.nodes?.length || 0,
     sources: family.sourcePacket.sources.length,
@@ -233,6 +544,7 @@ const server = createServer(async (req, res) => {
     }
 
     if (req.method === "GET" && url.pathname === "/api/demo-families") {
+      const packetManifest = loadPacketManifest();
       json(res, 200, packetManifest.map((family) => ({
         id: family.id,
         label: family.label,
