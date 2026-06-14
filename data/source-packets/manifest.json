@@ -17,10 +17,10 @@
   },
   {
     "id": "fictional-mob-demo",
-    "label": "Fictional Mob Family",
-    "shortLabel": "Noir crime family",
-    "description": "A fully synthetic organized-crime family packet for testing aliases, uncertainty, and messy relationships.",
-    "privacy": "Synthetic fictional records. No real people, real families, or allegations.",
+    "label": "The Sopranos",
+    "shortLabel": "Fictional TV family",
+    "description": "Fictional character packet for testing aliases, household relationships, in-laws, and messy extended-family links.",
+    "privacy": "Fictional television characters summarized for a demo. No real family data.",
     "sourcePacketFile": "fictional-mob-demo.json"
   }
 ]

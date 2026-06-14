@@ -249,6 +249,7 @@ Rules:
   - output/family-ties-vault/index.md
   - output/family-ties-vault/graph.json
   - output/family-ties-vault/family-tree.md
+  - output/family-ties-vault/research-log.md
   - output/tree/family-tree.svg
   - audit-log.json
 
@@ -288,12 +289,13 @@ function hasUsableVault(files) {
   const hasGraph = files.some((artifact) => artifact.path === "output/family-ties-vault/graph.json");
   const hasTree = files.some((artifact) => artifact.path === "output/tree/family-tree.svg");
   const hasIndex = files.some((artifact) => artifact.path === "output/family-ties-vault/index.md");
+  const hasResearchLog = files.some((artifact) => artifact.path === "output/family-ties-vault/research-log.md");
   const hasPerson = files.some((artifact) => (
     artifact.path.startsWith("output/family-ties-vault/People/") &&
     artifact.path.endsWith(".md")
   ));
 
-  return hasGraph && hasTree && hasIndex && hasPerson;
+  return hasGraph && hasTree && hasIndex && hasResearchLog && hasPerson;
 }
 
 function deriveRunMetadata(summary, files, sourcePacket) {
@@ -493,6 +495,22 @@ Visual tree: \`output/tree/family-tree.svg\`
 - People: ${graph.nodes.length}
 - Relationships: ${graph.edges.length}
 `);
+      await writeSessionFile(session, "output/family-ties-vault/research-log.md", `---
+type: research-log
+---
+
+# Research Log
+
+## Review Queue
+
+${data.reviewQueue.length ? data.reviewQueue.map((item) => `- ${item}`).join("\n") : "- No review items reported."}
+
+## Run Notes
+
+- Source packet was read with \`read_source_packet\`.
+- Vault artifacts were written with \`write_vault_bundle\`.
+- Graph export is limited to parent-child, spouse, and sibling relationships.
+`);
       await writeSessionFile(session, "output/family-ties-vault/index.md", `---
 type: vault-index
 title: ${yamlString(data.title)}
@@ -533,7 +551,7 @@ ${data.reviewQueue.length ? data.reviewQueue.map((item) => `- ${item}`).join("\n
         defaultPerson: data.defaultPerson,
         people: graph.nodes.length,
         relationships: graph.edges.length,
-        filesWritten: 6 + data.people.length + data.sources.length + data.places.length + data.events.length
+        filesWritten: 7 + data.people.length + data.sources.length + data.places.length + data.events.length
       };
     }
   });
@@ -579,6 +597,7 @@ ${data.reviewQueue.length ? data.reviewQueue.map((item) => `- ${item}`).join("\n
         "output/family-ties-vault/index.md",
         "output/family-ties-vault/graph.json",
         "output/family-ties-vault/family-tree.md",
+        "output/family-ties-vault/research-log.md",
         "output/tree/family-tree.svg",
         "audit-log.json"
       ].filter((path) => !paths.includes(path));
@@ -699,7 +718,7 @@ export async function runFamilyTiesAgent({ sourcePacket, packetLabel }) {
     if (!hasUsableVault(files)) {
       result = await run(
         agent,
-        "The previous attempt did not create the complete vault. Call read_source_packet again, then call write_vault_bundle with complete structured data. You must produce output/family-ties-vault/graph.json, output/family-ties-vault/index.md, at least one output/family-ties-vault/People/*.md note, output/family-ties-vault/family-tree.md, output/tree/family-tree.svg, and audit-log.json. Current files:\n\n" +
+        "The previous attempt did not create the complete vault. Call read_source_packet again, then call write_vault_bundle with complete structured data. You must produce output/family-ties-vault/graph.json, output/family-ties-vault/index.md, at least one output/family-ties-vault/People/*.md note, output/family-ties-vault/family-tree.md, output/family-ties-vault/research-log.md, output/tree/family-tree.svg, and audit-log.json. Current files:\n\n" +
           summarizeFiles(files) +
           "\n\nAfter writing and verifying those exact paths, return only the required JSON metadata.",
         {

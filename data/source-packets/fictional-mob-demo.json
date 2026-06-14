@@ -1,36 +1,42 @@
 {
-  "title": "Romano Family Fictional Noir Packet",
-  "privacy": "Synthetic fictional records. No real people, real families, or allegations.",
+  "title": "The Sopranos Fictional Family Packet",
+  "privacy": "Fictional television characters summarized for a demo. No real family data.",
   "sources": [
     {
-      "id": "S-ROMANO-1952-MARRIAGE",
-      "title": "City Hall Marriage Index: Romano and Bellini, 1952",
-      "type": "civil-record",
-      "text": "Vittorio Romano married Rosa Bellini in 1952. Witnesses included Rosa's brother Enzo Bellini and cousin Matteo Bellini."
+      "id": "S-SOPRANOS-01-HOUSEHOLD",
+      "title": "Fictional Household Note: Tony and Carmela Soprano",
+      "type": "web-note",
+      "text": "Anthony \"Tony\" Soprano is married to Carmela DeAngelis Soprano. Their children are Meadow Soprano and Anthony \"A.J.\" Soprano Jr. The household is associated with North Caldwell, New Jersey in the fictional series."
     },
     {
-      "id": "S-ROMANO-1968-LEDGER",
-      "title": "Warehouse Ledger Fragment, 1968",
-      "type": "business-record",
-      "text": "Romano Imports payroll lists Vittorio, Rosa, sons Marco and Nico, and bookkeeper Lucia Romano. A side note references nephew Carlo Bellini."
+      "id": "S-SOPRANOS-02-PARENTS",
+      "title": "Fictional Character Guide: Johnny Boy and Livia",
+      "type": "web-note",
+      "text": "Tony Soprano, Janice Soprano, and Barbara Soprano are children of Giovanni \"Johnny Boy\" Soprano and Livia Pollio Soprano. Corrado \"Junior\" Soprano is Johnny Boy's brother and Tony's uncle."
     },
     {
-      "id": "S-ROMANO-1974-ARTICLE",
-      "title": "Harbor Gazette Article, 1974",
-      "type": "newspaper",
-      "text": "The Romano family gathered at St. Brigid's for the wedding of Marco Romano and Elena Greco. Younger brother Nico was named best man."
+      "id": "S-SOPRANOS-03-INLAWS",
+      "title": "Fictional Wedding and In-Law Note",
+      "type": "web-note",
+      "text": "Carmela DeAngelis Soprano is the daughter of Hugh DeAngelis and Mary Pellegrino DeAngelis. Carmela's marriage to Tony Soprano connects the Soprano and DeAngelis families."
     },
     {
-      "id": "S-ROMANO-1981-COURT",
-      "title": "Fictional Court Exhibit: People v. Romano Imports, 1981",
-      "type": "court-record",
-      "text": "Exhibit identifies Vittorio Romano as company founder, Marco as operations manager, Nico as dock supervisor, and Lucia as accounts manager. Allegations are fictional and unresolved."
+      "id": "S-SOPRANOS-04-SIBLINGS",
+      "title": "Fictional Family Gathering Note",
+      "type": "letter",
+      "text": "A fictional family gathering mentions Tony Soprano with sisters Janice Soprano and Barbara Soprano. Janice is also known by the name Parvati in some story contexts."
     },
     {
-      "id": "S-ROMANO-1992-OBIT",
-      "title": "Obituary: Rosa Bellini Romano, 1992",
-      "type": "obituary",
-      "text": "Rosa Bellini Romano was survived by sons Marco and Nico Romano, daughter Lucia Romano, brother Enzo Bellini, and grandchildren Sofia and Dante Romano."
+      "id": "S-SOPRANOS-05-EXTENDED",
+      "title": "Fictional Extended Family Note: Moltisanti Connection",
+      "type": "web-note",
+      "text": "Christopher Moltisanti is treated by Tony Soprano as a nephew-like younger relative. The precise relationship path is often described informally, so mark the Tony Soprano to Christopher Moltisanti relationship as uncertain unless supported by another source."
+    },
+    {
+      "id": "S-SOPRANOS-06-ALIAS",
+      "title": "Fictional Alias Note: A.J. Soprano",
+      "type": "web-note",
+      "text": "Anthony Soprano Jr. is commonly referred to as A.J. Soprano. He is the son of Tony Soprano and Carmela Soprano and the brother of Meadow Soprano."
     }
   ]
 }

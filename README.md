@@ -58,6 +58,14 @@ Run:
 npm start
 ```
 
+For demo prep, `npm run dev` is the same foreground server command with a clearer intent:
+
+```bash
+npm run dev
+```
+
+Stop the server with `Ctrl+C` in the terminal that is running it. Keeping the demo server in the foreground is intentional: it is the most reliable Windows path and makes setup errors visible during a live walkthrough.
+
 Open:
 
 ```text
@@ -71,7 +79,7 @@ There is no mock or local fallback. The demo runs a real Agents SDK `SandboxAgen
 `agents/family-ties-agent.mjs` runs the real Agents SDK `SandboxAgent` flow:
 
 1. Build a `Manifest` with relative workspace paths.
-2. Create a `SandboxAgent` with file/shell capabilities.
+2. Create a `SandboxAgent` with narrow app tools for reading the source packet, writing the vault bundle, rendering the SVG tree, and validating artifacts.
 3. Choose a sandbox client such as Unix-local, Docker, or a hosted provider.
 4. Run the agent with per-run sandbox configuration.
 5. Inspect and export generated artifacts.
@@ -151,7 +159,7 @@ For this assignment, Q&A is documented as an extension rather than built into th
 
 - The app requires real Agents SDK execution; no mock fallback is included.
 - The included source packets are synthetic/demo-safe.
-- The custom Source Packet Builder normalizes user-entered records into `input/source-packet.json` before the sandbox run. The SandboxAgent extracts people and relationships from that scoped file.
+- The custom Source Packet Builder normalizes user-entered records into `input/source-packet.json` before the sandbox run. The SandboxAgent extracts people and relationships from that scoped file, then uses structured tools to write and validate the vault.
 - Web research is represented as source notes in the packet; a production version would add a controlled, allowlisted research tool.
 - The real Agents SDK adapter is included as reference but not required for the local demo path.
 - Generated files are not zipped by the UI, but they are written to `.family-ties-runs/<run-id>/output/family-ties-vault/`.
@@ -162,7 +170,7 @@ For this assignment, Q&A is documented as an extension rather than built into th
 - Manifest paths are workspace-relative and cannot escape the run workspace.
 - Secrets are not placed in prompts, task files, or generated artifacts.
 - Generated artifacts remain available for inspection before export.
-- Low-confidence relationships are marked as `Needs Review`.
+- Low-confidence or unsupported relationships are kept in the review queue instead of being forced into the graph.
 
 ## How Codex helped
 

@@ -18,7 +18,8 @@
   },
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js",
+    "dev": "node server.js",
+    "check": "node --check server.js && node --check public/app.js && node --check agents/family-ties-agent.mjs",
     "demo": "node server.js"
   },
   "engines": {
