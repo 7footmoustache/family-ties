@@ -1,5 +1,7 @@
 # Family Ties
 
+[<img src="https://img.youtube.com/vi/JQcCw2O00vs/0.jpg">](https://youtu.be/JQcCw2O00vs "I used a SandboxAgent to build family trees and LLM knowledge wikis")
+
 Family Ties is a public-launch-style demo for **Sandbox Agents in the OpenAI Agents SDK**.
 
 The app turns a demo-safe family-history source packet into a portable, Obsidian-compatible knowledge vault: linked person pages, cited source notes, places, events, a research log, graph data, and a visual family tree.
