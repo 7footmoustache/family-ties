@@ -13,7 +13,7 @@ The same docs describe a useful boundary between:
 - **Harness/control plane:** app orchestration, auth, approvals, audit logs, recovery, and artifact review
 - **Sandbox/compute plane:** file reads and writes, commands, package use, preview services, and generated artifacts
 
-Family Ties keeps that boundary visible in the UI. The local demo runner creates a fresh sandbox-style workspace under `.family-ties-runs/` with:
+Family Ties keeps that boundary visible in the UI. Each run starts a fresh local sandbox session, then exports an inspectable copy under `.family-ties-runs/<run-id>/` with:
 
 ```text
 manifest.json
@@ -28,7 +28,7 @@ audit-log.json
 
 Requirements:
 
-- Node.js 20 or newer
+- Node.js 22 or newer
 - An OpenAI API key
 - The Agents SDK dependency installed with `npm install`
 
@@ -98,12 +98,12 @@ data/source-packets/
 
 ## Demo flow
 
-1. Click **Run sandbox demo**.
+1. Click **Run SandboxAgent**.
 2. Use a curated packet, or switch to **Use custom** and create a demo-safe source packet from structured records.
 3. The app creates a fresh workspace and materializes the normalized packet as `input/source-packet.json`.
 4. The run generates an Obsidian vault with wikilinks and YAML frontmatter.
 5. The UI previews the visual tree and a generated Markdown note.
-6. The review queue flags low-confidence people instead of pretending the evidence is certain.
+6. The review queue records low-confidence or unsupported claims instead of forcing them into the graph.
 
 ## Obsidian output
 
@@ -115,11 +115,11 @@ family-ties-vault/
     Ada Hart Whitfield.md
     Samuel Whitfield.md
   Sources/
-    1900 Census Extract - Lowell, Massachusetts.md
+    S-1900-CENSUS.md
   Places/
-    Lowell Massachusetts.md
+    Lowell, Massachusetts.md
   Events/
-    1893 Marriage of Samuel Whitfield and Ada Hart.md
+    1893 marriage.md
   index.md
   family-tree.md
   graph.json
@@ -132,18 +132,27 @@ Person notes include frontmatter and links:
 ---
 type: person
 name: "Ada Hart Whitfield"
-parents:
-  - "Elias Hart"
-  - "Nora Vale Hart"
+aliases:
+  []
 sources:
+  - "S-1900-CENSUS"
   - "S-1893-MARRIAGE"
 ---
 
 # Ada Hart Whitfield
 
-- Parent: [[People/Elias Hart|Elias Hart]]
-- Spouse: [[People/Samuel Whitfield|Samuel Whitfield]]
+## Relationships
+
+- spouse: [[People/Samuel Whitfield|Samuel Whitfield]] (medium)
+- parent-child: [[People/Elias Hart|Elias Hart]] (medium)
+
+## Sources
+
+- [[Sources/S-1900-CENSUS|S-1900-CENSUS]]
+- [[Sources/S-1893-MARRIAGE|S-1893-MARRIAGE]]
 ```
+
+Names and extracted event titles vary by source packet and model output. Source-note filenames use stable source IDs.
 
 ## Future Q&A layer
 
@@ -161,7 +170,7 @@ For this assignment, Q&A is documented as an extension rather than built into th
 - The included source packets are synthetic/demo-safe.
 - The custom Source Packet Builder normalizes user-entered records into `input/source-packet.json` before the sandbox run. The SandboxAgent extracts people and relationships from that scoped file, then uses structured tools to write and validate the vault.
 - Web research is represented as source notes in the packet; a production version would add a controlled, allowlisted research tool.
-- The real Agents SDK adapter is included as reference but not required for the local demo path.
+- The local demo path uses the real Agents SDK adapter in `agents/family-ties-agent.mjs`.
 - Generated files are not zipped by the UI, but they are written to `.family-ties-runs/<run-id>/output/family-ties-vault/`.
 
 ## Safety and best practices

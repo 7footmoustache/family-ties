@@ -31,6 +31,109 @@ function mdLink(folder, name) {
   return label ? `[[${folder}/${slugFileName(label)}|${label}]]` : "";
 }
 
+function firstText(...values) {
+  for (const value of values) {
+    if (typeof value === "string" || typeof value === "number") {
+      const text = String(value).trim();
+      if (text) return text;
+    }
+  }
+  return "";
+}
+
+function itemName(value) {
+  if (typeof value === "string" || typeof value === "number") return String(value).trim();
+  if (!value || typeof value !== "object") return "";
+  return firstText(
+    value.name,
+    value.fullName,
+    value.displayName,
+    value.label,
+    value.title,
+    value.id
+  );
+}
+
+function normalizeReviewItem(item) {
+  if (typeof item === "string" || typeof item === "number") return String(item).trim();
+  if (!item || typeof item !== "object") return "";
+
+  const subject = firstText(
+    item.subject,
+    item.person,
+    item.relationship,
+    item.claim,
+    item.question,
+    item.name,
+    item.title
+  );
+  const issue = firstText(
+    item.issue,
+    item.reason,
+    item.note,
+    item.details,
+    item.description,
+    item.summary,
+    item.action,
+    item.recommendation
+  );
+  const confidence = firstText(item.confidence);
+  const detail = [subject, issue].filter(Boolean).join(": ");
+  if (detail) {
+    return [detail, confidence ? `(${confidence} confidence)` : ""].filter(Boolean).join(" ");
+  }
+
+  return Object.entries(item)
+    .flatMap(([key, value]) => {
+      if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
+        return `${key}: ${value}`;
+      }
+      if (Array.isArray(value)) {
+        const values = value.map(itemName).filter(Boolean);
+        return values.length ? `${key}: ${values.join(", ")}` : [];
+      }
+      return [];
+    })
+    .join("; ");
+}
+
+function normalizePlace(place) {
+  const name = itemName(place);
+  if (!name) return null;
+  return {
+    name,
+    notes: typeof place === "object" && place
+      ? firstText(place.notes, place.summary, place.description)
+      : ""
+  };
+}
+
+function normalizeEvent(event, index) {
+  if (typeof event === "string" || typeof event === "number") {
+    const title = String(event).trim();
+    return title ? { title, date: "", summary: "", people: [] } : null;
+  }
+  if (!event || typeof event !== "object") return null;
+
+  const date = firstText(event.date, event.year, event.when);
+  const kind = firstText(event.eventType, event.type, event.event, event.label);
+  const explicitTitle = firstText(event.title, event.name);
+  const summary = firstText(event.summary, event.notes, event.description, event.text);
+  const title = explicitTitle || [date, kind].filter(Boolean).join(" ") || `Event ${index + 1}`;
+  const rawPeople = Array.isArray(event.people)
+    ? event.people
+    : Array.isArray(event.participants)
+      ? event.participants
+      : [];
+
+  return {
+    title,
+    date,
+    summary,
+    people: rawPeople.map(itemName).filter(Boolean)
+  };
+}
+
 function normalizeRelationship(relationship = {}) {
   const from = relationship.from || relationship.source || relationship.parent || relationship.person1 || "";
   const to = relationship.to || relationship.target || relationship.child || relationship.person2 || "";
@@ -63,8 +166,8 @@ function personDisplayName(person = {}) {
 function normalizeVaultData(input = {}) {
   const people = Array.isArray(input.people) ? input.people : [];
   const sources = Array.isArray(input.sources) ? input.sources : [];
-  const places = Array.isArray(input.places) ? input.places : [];
-  const events = Array.isArray(input.events) ? input.events : [];
+  const places = (Array.isArray(input.places) ? input.places : []).map(normalizePlace).filter(Boolean);
+  const rawEvents = Array.isArray(input.events) ? input.events : [];
   const personIds = new Map();
 
   for (const person of people) {
@@ -86,6 +189,13 @@ function normalizeVaultData(input = {}) {
     .filter((relationship) => relationship.from && relationship.to && relationship.type);
   const unsupportedRelationships = relationships.filter((relationship) => !GRAPH_RELATIONSHIP_TYPES.has(relationship.type));
   const graphRelationships = relationships.filter((relationship) => GRAPH_RELATIONSHIP_TYPES.has(relationship.type));
+  const events = rawEvents
+    .map(normalizeEvent)
+    .filter(Boolean)
+    .map((event) => ({
+      ...event,
+      people: event.people.map((person) => personIds.get(person) || person)
+    }));
 
   const names = new Set(people.map(personDisplayName).filter(Boolean));
   for (const relationship of graphRelationships) {
@@ -97,6 +207,18 @@ function normalizeVaultData(input = {}) {
     const name = personDisplayName(person);
     if (name && !peopleByName.has(name)) peopleByName.set(name, person);
   }
+
+  const reviewQueue = [
+    ...(Array.isArray(input.reviewQueue) ? input.reviewQueue.map(normalizeReviewItem) : []),
+    ...graphRelationships
+      .filter((relationship) => relationship.confidence.toLowerCase() === "low")
+      .map((relationship) => (
+        `${relationship.from} -> ${relationship.to}: ${relationship.type} relationship (low confidence)`
+      )),
+    ...unsupportedRelationships.map((relationship) => (
+      `${relationship.from} -> ${relationship.to} uses unsupported graph relationship type "${relationship.type}"; kept for review instead of graph export.`
+    ))
+  ].filter(Boolean);
 
   return {
     title: String(input.title || "Family Ties Vault").trim(),
@@ -115,12 +237,7 @@ function normalizeVaultData(input = {}) {
     places,
     events,
     relationships: graphRelationships,
-    reviewQueue: [
-      ...(Array.isArray(input.reviewQueue) ? input.reviewQueue.map(String) : []),
-      ...unsupportedRelationships.map((relationship) => (
-        `${relationship.from} -> ${relationship.to} uses unsupported graph relationship type "${relationship.type}"; kept for review instead of graph export.`
-      ))
-    ]
+    reviewQueue: [...new Set(reviewQueue)]
   };
 }
 
@@ -315,12 +432,27 @@ function deriveRunMetadata(summary, files, sourcePacket) {
   const firstPerson = peopleFiles[0]
     ?.replace("output/family-ties-vault/People/", "")
     .replace(/\.md$/, "");
+  const auditFile = files.find((artifact) => artifact.path === "audit-log.json");
+  let artifactReviewQueue = [];
+  if (auditFile) {
+    try {
+      const audit = JSON.parse(auditFile.content);
+      artifactReviewQueue = Array.isArray(audit.reviewQueue)
+        ? audit.reviewQueue.map(normalizeReviewItem).filter(Boolean)
+        : [];
+    } catch {
+      artifactReviewQueue = [];
+    }
+  }
+  const summaryReviewQueue = Array.isArray(summary.reviewQueue)
+    ? summary.reviewQueue.map(normalizeReviewItem).filter(Boolean)
+    : [];
 
   return {
     log: Array.isArray(summary.log) && summary.log.length
       ? summary.log
       : ["Read source packet", "Wrote vault with structured tools", "Validated generated artifacts"],
-    reviewQueue: Array.isArray(summary.reviewQueue) ? summary.reviewQueue : [],
+    reviewQueue: summaryReviewQueue.length ? summaryReviewQueue : artifactReviewQueue,
     stats: summary.stats || {
       people: graph.nodes?.length || peopleFiles.length,
       sources: Array.isArray(sourcePacket.sources) ? sourcePacket.sources.length : 0,
